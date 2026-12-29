@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamX — Modern Video Streaming Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            red: '#E50914',
+                            darkRed: '#B20710',
+                            bg: '#0A0A0A',
+                            surface: '#141414',
+                            card: '#1C1C1C',
+                            border: '#2A2A2A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0A0A0A; color: #F5F5F5; overflow-x: hidden; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0A0A0A; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E50914; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Card Hover Effect */
+        .video-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .video-card:hover { transform: scale(1.04); z-index: 20; box-shadow: 0 12px 28px rgba(0,0,0,0.75); }
+        /* Video Player Controls */
+        .player-controls { transition: opacity 0.3s ease; }
+        .player-wrapper:hover .player-controls, .player-controls.active { opacity: 1; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="fixed top-0 inset-x-0 z-50 bg-gradient-to-b from-black/95 via-black/80 to-transparent backdrop-blur-md border-b border-white/5 px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+            <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg hover:bg-white/10 text-gray-300">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <a href="#home" onclick="navigate('home')" class="flex items-center gap-2.5 shrink-0 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-red via-red-700 to-black border border-red-500/40 flex items-center justify-center shadow-lg shadow-red-900/50 group-hover:scale-105 transition">
+                    <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 9.5C7 8.12 8.12 7 9.5 7H16.5L13.5 13H9.5C8.12 13 7 11.88 7 10.5V9.5Z" fill="#FFFFFF"/>
+                        <path d="M12.5 19H19.5C20.88 19 22 20.12 22 21.5V22.5C22 23.88 20.88 25 19.5 25H12.5L15.5 19Z" fill="#FFFFFF"/>
+                        <path d="M18.5 7L25 25H21.2L14.7 7H18.5Z" fill="#FCA5A5"/>
+                        <path d="M25 7L18.5 25H14.7L21.2 7H25Z" fill="#E50914"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="text-xl font-extrabold tracking-tight text-white">STREAM<span class="text-brand-red">X</span></span>
+                    <span class="text-[9px] font-semibold tracking-wider text-gray-400 uppercase mt-0.5">Created by <span class="text-red-400">Anshu Yadav</span></span>
+                </div>
+            </a>
+            <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-gray-300">
+                <a href="#home" onclick="navigate('home')" class="nav-link hover:text-white transition" data-page="home">Home</a>
+                <a href="#movies" onclick="navigate('movies')" class="nav-link hover:text-white transition" data-page="movies">Movies</a>
+                <a href="#trending" onclick="navigate('trending')" class="nav-link hover:text-white transition" data-page="trending">Trending</a>
+                <a href="#categories" onclick="navigate('categories')" class="nav-link hover:text-white transition" data-page="categories">Categories</a>
+                <a href="#dashboard" onclick="navigate('dashboard')" class="nav-link hover:text-white transition" data-page="dashboard">Dashboard</a>
+                <a href="#admin" onclick="navigate('admin')" class="nav-link hover:text-white transition text-red-400" data-page="admin">Admin</a>
+            </nav>
+        </div>
+
+        <!-- Search Bar -->
+        <form onsubmit="handleSearch(event)" class="hidden sm:flex items-center flex-1 max-w-md relative">
+            <input id="global-search" type="text" placeholder="Search movies, videos, channels..." class="w-full bg-white/10 border border-white/10 rounded-full py-2 pl-4 pr-10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-brand-red focus:bg-black/80 transition">
+            <button type="submit" class="absolute right-3 text-gray-400 hover:text-white">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+        </form>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Supabase Status / Setup Button -->
+            <button onclick="openSupabaseModal()" title="Supabase Backend Configuration" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition" id="supabase-status-btn">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>Backend Setup</span>
+            </button>
+
+            <button onclick="goToMyChannel()" class="p-2 rounded-full hover:bg-white/10 text-gray-200 transition" title="My Channel">
+                <i data-lucide="tv" class="w-5 h-5"></i>
+            </button>
+
+            <button onclick="navigate('upload')" class="p-2 rounded-full hover:bg-white/10 text-gray-200 transition" title="Upload Video">
+                <i data-lucide="upload" class="w-5 h-5"></i>
+            </button>
+
+            <div class="relative">
+                <button onclick="toggleNotifications()" class="p-2 rounded-full hover:bg-white/10 text-gray-200 transition relative" title="Notifications">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-red"></span>
+                </button>
+                <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-brand-surface border border-brand-border rounded-xl shadow-2xl overflow-hidden z-50">
+                    <div class="p-3 border-b border-brand-border flex items-center justify-between">
+                        <span class="font-semibold text-sm">Notifications</span>
+                        <button onclick="markAllNotifsRead()" class="text-xs text-brand-red hover:underline">Mark all read</button>
+                    </div>
+                    <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-brand-border/50 text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Auth Area -->
+            <div id="header-auth-area" class="flex items-center gap-2">
+                <button onclick="navigate('signin')" class="px-4 py-1.5 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white text-sm font-semibold transition">Sign In</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Sidebar Drawer -->
+    <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeMobileMenu()"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-72 bg-brand-surface border-r border-brand-border p-5 flex flex-col gap-4 overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-brand-border">
+                <span class="text-lg font-extrabold">STREAM<span class="text-brand-red">X</span></span>
+                <button onclick="closeMobileMenu()" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleSearch(event); closeMobileMenu();" class="relative">
+                <input id="mobile-search" type="text" placeholder="Search..." class="w-full bg-white/10 border border-white/10 rounded-lg py-2 pl-3 pr-9 text-sm text-white">
+                <button type="submit" class="absolute right-2.5 top-2.5 text-gray-400"><i data-lucide="search" class="w-4 h-4"></i></button>
+            </form>
+            <div class="flex flex-col gap-1 text-sm font-medium">
+                <button onclick="navigate('home'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="home" class="w-4 h-4"></i> Home</button>
+                <button onclick="navigate('movies'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="film" class="w-4 h-4"></i> Movies</button>
+                <button onclick="navigate('trending'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="flame" class="w-4 h-4"></i> Trending</button>
+                <button onclick="navigate('categories'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="grid" class="w-4 h-4"></i> Categories</button>
+                <button onclick="navigate('upload'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="upload" class="w-4 h-4"></i> Upload Video</button>
+                <button onclick="navigate('create-channel'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="tv" class="w-4 h-4"></i> Create Channel</button>
+                <button onclick="navigate('history'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="history" class="w-4 h-4"></i> Watch History</button>
+                <button onclick="navigate('watch-later'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="clock" class="w-4 h-4"></i> Watch Later</button>
+                <button onclick="navigate('playlists'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="list-video" class="w-4 h-4"></i> My Playlists</button>
+                <button onclick="navigate('dashboard'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard</button>
+                <button onclick="navigate('settings'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-left"><i data-lucide="settings" class="w-4 h-4"></i> Settings</button>
+                <button onclick="navigate('admin'); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-500/10 text-red-400 text-left"><i data-lucide="shield" class="w-4 h-4"></i> Admin Dashboard</button>
+                <button onclick="openSupabaseModal(); closeMobileMenu()" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-amber-400 text-left mt-2 border-t border-brand-border pt-3"><i data-lucide="database" class="w-4 h-4"></i> Supabase Setup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main id="app-root" class="flex-1 pt-16 min-h-screen"></main>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-border bg-black/80 mt-16 py-10 px-4 lg:px-12 text-sm text-gray-400">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center gap-2 text-white font-extrabold text-lg mb-2">
+                    <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-red to-black border border-red-500/40 flex items-center justify-center">
+                        <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18.5 7L25 25H21.2L14.7 7H18.5Z" fill="#FCA5A5"/>
+                            <path d="M25 7L18.5 25H14.7L21.2 7H25Z" fill="#FFFFFF"/>
+                        </svg>
+                    </span>
+                    <div class="flex flex-col leading-none">
+                        <span>STREAM<span class="text-brand-red">X</span></span>
+                        <span class="text-[9px] font-semibold text-red-400 uppercase tracking-wider mt-0.5">Created by Anshu Yadav</span>
+                    </div>
+                </div>
+                <p class="text-xs leading-relaxed">A modern dark-themed video streaming platform powered by Supabase Auth, PostgreSQL, and Storage.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-3">Explore</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><button onclick="navigate('home')" class="hover:text-white">Home</button></li>
+                    <li><button onclick="navigate('movies')" class="hover:text-white">Movies</button></li>
+                    <li><button onclick="navigate('trending')" class="hover:text-white">Trending</button></li>
+                    <li><button onclick="navigate('categories')" class="hover:text-white">Categories</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-3">Creator & Library</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><button onclick="navigate('upload')" class="hover:text-white">Upload Video</button></li>
+                    <li><button onclick="navigate('create-channel')" class="hover:text-white">Create Channel</button></li>
+                    <li><button onclick="navigate('history')" class="hover:text-white">Watch History</button></li>
+                    <li><button onclick="navigate('watch-later')" class="hover:text-white">Watch Later</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-3">Platform</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><button onclick="navigate('dashboard')" class="hover:text-white">User Dashboard</button></li>
+                    <li><button onclick="navigate('admin')" class="hover:text-white">Admin Dashboard</button></li>
+                    <li><button onclick="openSupabaseModal()" class="hover:text-amber-400">Supabase Backend & SQL</button></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-8 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-500">
+            <span>&copy; 2026 StreamX. Ready for GitHub Pages deployment.</span>
+            <span id="footer-mode-indicator">Mode: Interactive Demo (Connect Supabase in Backend Setup)</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Modal Container -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-brand-surface border border-brand-border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative"></div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // ============================================================
+        // 1. SUPABASE CONFIGURATION & STATE
+        // ============================================================
+        const CATEGORIES = ['Action', 'Comedy', 'Horror', 'Romance', 'Thriller', 'Anime', 'Documentary', 'Sci-Fi', 'Music'];
+        
+        let supabaseClient = null;
+        let isSupabaseConnected = false;
+
+        // Global App State
+        const state = {
+            currentPage: 'home',
+            pageParams: {},
+            user: null, // { id, email, username, avatar_url, bio, role }
+            videos: [],
+            channels: [],
+            subscriptions: [], // array of channel_ids subscribed by current user
+            likes: [],         // array of { video_id, type: 'like'|'dislike' }
+            comments: [],
+            watchHistory: [],  // array of video_ids
+            watchLater: [],    // array of video_ids
+            playlists: [],     // array of { id, name, video_ids: [] }
+            notifications: []
+        };
+
+        // Sample playable videos (open-source Google/Blender sample MP4s) for Demo / initial seed
+        const SAMPLE_MP4 = [
+            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
+        ];
+
+        function seedDemoData() {
+            state.channels = [
+                {
+                    id: 'ch-1',
+                    owner_id: 'u-creator-1',
+                    name: 'Apex Cinema',
+                    handle: 'apexcinema',
+                    description: 'Original sci-fi, action films, and behind-the-scenes cinema breakdowns.',
+                    logo_url: 'https://placehold.co/160x160/E50914/FFFFFF?text=AY',
+                    banner_url: 'https://placehold.co/1200x320/1F1F1F/E50914?text=ANSHU+YADAV',
+                    subscribers_count: 142500
+                },
+                {
+                    id: 'ch-2',
+                    owner_id: 'u-creator-2',
+                    name: 'Studio Pulse',
+                    handle: 'studiopulse',
+                    description: 'High-energy anime AMVs, documentaries, and indie animation showcases.',
+                    logo_url: 'https://placehold.co/160x160/2563EB/FFFFFF?text=SP',
+                    banner_url: 'https://placehold.co/1200x320/0F172A/3B82F6?text=STUDIO+PULSE',
+                    subscribers_count: 89400
+                },
+                {
+                    id: 'ch-3',
+                    owner_id: 'u-creator-3',
+                    name: 'Midnight Frames',
+                    handle: 'midnightframes',
+                    description: 'Thrillers, horror shorts, and late-night mystery stories.',
+                    logo_url: 'https://placehold.co/160x160/7C3AED/FFFFFF?text=MF',
+                    banner_url: 'https://placehold.co/1200x320/1E1B4B/A78BFA?text=MIDNIGHT+FRAMES',
+                    subscribers_count: 54200
+                }
+            ];
+
+            state.videos = [
+                {
+                    id: 'vid-1',
+                    title: 'Tears of Steel: Cyber Protocol',
+                    description: 'In a dystopian Amsterdam, a group of warriors and scientists gather to fight for humanity against a rogue AI uprising. Shot in stunning 4K visual effects.',
+                    video_url: SAMPLE_MP4[3],
+                    thumbnail_url: 'https://placehold.co/640x360/1A1A2E/E50914?text=TEARS+OF+STEEL',
+                    category: 'Action',
+                    tags: ['sci-fi', 'cyberpunk', 'featured', 'movie'],
+                    visibility: 'Public',
+                    views: 1245000,
+                    likes_count: 48200,
+                    dislikes_count: 340,
+                    duration: '12:14',
+                    is_movie: true,
+                    channel_id: 'ch-1',
+                    owner_id: 'u-creator-1',
+                    created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+                },
+                {
+                    id: 'vid-2',
+                    title: 'Sintel: The Dragon Guardian',
+                    description: 'A lonely young woman travels across treacherous snowy peaks and ancient deserts in search of her lost baby dragon.',
+                    video_url: SAMPLE_MP4[2],
+                    thumbnail_url: 'https://placehold.co/640x360/3B0712/FFFFFF?text=SINTEL',
+                    category: 'Anime',
+                    tags: ['fantasy', 'adventure', 'movie'],
+                    visibility: 'Public',
+                    views: 890300,
+                    likes_count: 39100,
+                    dislikes_count: 190,
+                    duration: '14:48',
+                    is_movie: true,
+                    channel_id: 'ch-2',
+                    owner_id: 'u-creator-2',
+                    created_at: new Date(Date.now() - 86400000 * 4).toISOString()
+                },
+                {
+                    id: 'vid-3',
+                    title: 'Big Buck Bunny: Forest Mayhem',
+                    description: 'A giant, gentle rabbit decides to stand up to three bullying forest rodents in this beloved animated comedy short.',
+                    video_url: SAMPLE_MP4[0],
+                    thumbnail_url: 'https://placehold.co/640x360/064E3B/FDE047?text=BIG+BUCK+BUNNY',
+                    category: 'Comedy',
+                    tags: ['animation', 'comedy', 'family'],
+                    visibility: 'Public',
+                    views: 2150000,
+                    likes_count: 92400,
+                    dislikes_count: 820,
+                    duration: '09:56',
+                    is_movie: false,
+                    channel_id: 'ch-2',
+                    owner_id: 'u-creator-2',
+                    created_at: new Date(Date.now() - 86400000 * 7).toISOString()
+                },
+                {
+                    id: 'vid-4',
+                    title: 'Elephants Dream: Inside the Machine',
+                    description: 'Two strange characters explore a surreal, infinite mechanical world filled with hidden traps and psychological tension.',
+                    video_url: SAMPLE_MP4[1],
+                    thumbnail_url: 'https://placehold.co/640x360/1E1B4B/38BDF8?text=ELEPHANTS+DREAM',
+                    category: 'Thriller',
+                    tags: ['surreal', 'mystery', 'movie'],
+                    visibility: 'Public',
+                    views: 432100,
+                    likes_count: 15800,
+                    dislikes_count: 410,
+                    duration: '10:53',
+                    is_movie: true,
+                    channel_id: 'ch-3',
+                    owner_id: 'u-creator-3',
+                    created_at: new Date(Date.now() - 86400000 * 10).toISOString()
+                },
+                {
+                    id: 'vid-5',
+                    title: 'Shadows of Kathmandu',
+                    description: 'A gripping documentary following night-shift filmmakers capturing the hidden beauty and resilience of the Himalayan valley.',
+                    video_url: SAMPLE_MP4[0],
+                    thumbnail_url: 'https://placehold.co/640x360/27272A/F59E0B?text=SHADOWS+OF+KATHMANDU',
+                    category: 'Documentary',
+                    tags: ['travel', 'nepal', 'doc'],
+                    visibility: 'Public',
+                    views: 312000,
+                    likes_count: 21400,
+                    dislikes_count: 95,
+                    duration: '24:10',
+                    is_movie: false,
+                    channel_id: 'ch-1',
+                    owner_id: 'u-creator-1',
+                    created_at: new Date(Date.now() - 86400000 * 1).toISOString()
+                },
+                {
+                    id: 'vid-6',
+                    title: 'The Midnight Corridor',
+                    description: 'A horror short about an elevator that stops on a floor that does not exist on the building blueprints.',
+                    video_url: SAMPLE_MP4[1],
+                    thumbnail_url: 'https://placehold.co/640x360/450A0A/FCA5A5?text=MIDNIGHT+CORRIDOR',
+                    category: 'Horror',
+                    tags: ['horror', 'short', 'scary'],
+                    visibility: 'Public',
+                    views: 540200,
+                    likes_count: 28900,
+                    dislikes_count: 610,
+                    duration: '08:42',
+                    is_movie: false,
+                    channel_id: 'ch-3',
+                    owner_id: 'u-creator-3',
+                    created_at: new Date(Date.now() - 86400000 * 3).toISOString()
+                }
+            ];
+
+            state.comments = [
+                { id: 'c-1', video_id: 'vid-1', user_id: 'u-creator-2', username: 'StudioPulse', avatar: 'https://placehold.co/40x40/2563EB/FFF?text=SP', text: 'The VFX in this sequence still hold up amazingly well!', parent_id: null, created_at: new Date(Date.now() - 3600000 * 5).toISOString() },
+                { id: 'c-2', video_id: 'vid-1', user_id: 'u-creator-1', username: 'ApexCinema', avatar: 'https://placehold.co/40x40/E50914/FFF?text=AC', text: 'Thanks! We spent over 6 months compositing the bridge scene.', parent_id: 'c-1', created_at: new Date(Date.now() - 3600000 * 2).toISOString() }
+            ];
+
+            state.playlists = [
+                { id: 'pl-1', name: 'Weekend Favorites', video_ids: ['vid-1', 'vid-2'] }
+            ];
+
+            state.notifications = [
+                { id: 'n-1', text: 'Welcome to StreamX! Sign in or connect Supabase to persist your data.', read: false, created_at: new Date().toISOString() },
+                { id: 'n-2', text: 'Apex Cinema uploaded "Shadows of Kathmandu"', read: false, created_at: new Date(Date.now() - 86400000).toISOString() }
+            ];
+        }
+
+        // Complete SQL Schema for Supabase Setup Modal
+        const SUPABASE_SQL_SCHEMA = `-- StreamX Complete Supabase Schema & RLS Policies
+-- Paste this into your Supabase SQL Editor and click RUN.
+
+-- 1. PROFILES
+create table if not exists public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text unique,
+  username text unique,
+  full_name text,
+  avatar_url text,
+  bio text default '',
+  role text default 'user' check (role in ('user', 'admin')),
+  is_banned boolean default false,
+  created_at timestamptz default now()
+);
+
+-- 2. CHANNELS
+create table if not exists public.channels (
+  id uuid default gen_random_uuid() primary key,
+  owner_id uuid references public.profiles(id) on delete cascade not null,
+  name text not null,
+  handle text unique not null,
+  description text default '',
+  logo_url text,
+  banner_url text,
+  subscribers_count integer default 0,
+  created_at timestamptz default now()
+);
+
+-- 3. VIDEOS
+create table if not exists public.videos (
+  id uuid default gen_random_uuid() primary key,
+  channel_id uuid references public.channels(id) on delete cascade,
+  owner_id uuid references public.profiles(id) on delete cascade not null,
+  title text not null,
+  description text default '',
+  video_url text not null,
+  thumbnail_url text,
+  category text default 'Action',
+  tags text[] default '{}',
+  visibility text default 'Public' check (visibility in ('Public', 'Private', 'Unlisted')),
+  duration text default '00:00',
+  views integer default 0,
+  likes_count integer default 0,
+  dislikes_count integer default 0,
+  is_movie boolean default false,
+  created_at timestamptz default now()
+);
+
+-- 4. SUBSCRIPTIONS
+create table if not exists public.subscriptions (
+  id uuid default gen_random_uuid() primary key,
+  subscriber_id uuid references public.profiles(id) on delete cascade not null,
+  channel_id uuid references public.channels(id) on delete cascade not null,
+  created_at timestamptz default now(),
+  unique (subscriber_id, channel_id)
+);
+
+-- 5. LIKES
+create table if not exists public.likes (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  video_id uuid references public.videos(id) on delete cascade not null,
+  type text not null check (type in ('like', 'dislike')),
+  created_at timestamptz default now(),
+  unique (user_id, video_id)
+);
+
+-- 6. COMMENTS
+create table if not exists public.comments (
+  id uuid default gen_random_uuid() primary key,
+  video_id uuid references public.videos(id) on delete cascade not null,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  parent_id uuid references public.comments(id) on delete cascade,
+  username text,
+  avatar text,
+  text text not null,
+  created_at timestamptz default now()
+);
+
+-- 7. PLAYLISTS
+create table if not exists public.playlists (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  name text not null,
+  created_at timestamptz default now()
+);
+
+-- 8. PLAYLIST_VIDEOS
+create table if not exists public.playlist_videos (
+  id uuid default gen_random_uuid() primary key,
+  playlist_id uuid references public.playlists(id) on delete cascade not null,
+  video_id uuid references public.videos(id) on delete cascade not null,
+  created_at timestamptz default now(),
+  unique (playlist_id, video_id)
+);
+
+-- 9. WATCH_HISTORY
+create table if not exists public.watch_history (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  video_id uuid references public.videos(id) on delete cascade not null,
+  watched_at timestamptz default now()
+);
+
+-- 10. NOTIFICATIONS
+create table if not exists public.notifications (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  text text not null,
+  read boolean default false,
+  created_at timestamptz default now()
+);
+
+-- ENABLE RLS (Basic open-read / owner-write policies)
+alter table public.profiles enable row level security;
+alter table public.channels enable row level security;
+alter table public.videos enable row level security;
+alter table public.subscriptions enable row level security;
+alter table public.likes enable row level security;
+alter table public.comments enable row level security;
+alter table public.playlists enable row level security;
+alter table public.playlist_videos enable row level security;
+alter table public.watch_history enable row level security;
+alter table public.notifications enable row level security;
+
+create policy "Public read profiles" on public.profiles for select using (true);
+create policy "Owner update profiles" on public.profiles for all using (auth.uid() = id);
+create policy "Public read channels" on public.channels for select using (true);
+create policy "Owner manage channels" on public.channels for all using (auth.uid() = owner_id);
+create policy "Public read public videos" on public.videos for select using (visibility = 'Public' or auth.uid() = owner_id);
+create policy "Owner manage videos" on public.videos for all using (auth.uid() = owner_id);
+create policy "Users manage subscriptions" on public.subscriptions for all using (auth.uid() = subscriber_id);
+create policy "Users manage likes" on public.likes for all using (auth.uid() = user_id);
+create policy "Public read comments" on public.comments for select using (true);
+create policy "Users create comments" on public.comments for insert with check (auth.uid() = user_id);
+create policy "Users manage playlists" on public.playlists for all using (auth.uid() = user_id);
+create policy "Users manage playlist videos" on public.playlist_videos for all using (true);
+create policy "Users manage watch history" on public.watch_history for all using (auth.uid() = user_id);
+create policy "Users manage notifications" on public.notifications for all using (auth.uid() = user_id);
+
+-- Create Storage Buckets: videos, thumbnails, avatars, banners (set Public)`;
+
+        // Initialize Supabase if user saved credentials
+        async function tryInitSupabase(url, anonKey) {
+            if (!url || !anonKey || typeof window.supabase === 'undefined') return false;
+            try {
+                supabaseClient = window.supabase.createClient(url, anonKey);
+                isSupabaseConnected = true;
+                updateBackendBadge();
+                // Check session
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session?.user) {
+                    await loadUserProfileFromSupabase(session.user);
+                }
+                await fetchLiveSupabaseData();
+                showToast('Connected to Supabase backend!', 'success');
+                return true;
+            } catch (err) {
+                console.error('Supabase init error:', err);
+                showToast('Failed to connect to Supabase: ' + err.message, 'error');
+                return false;
+            }
+        }
+
+        async function loadUserProfileFromSupabase(authUser) {
+            const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', authUser.id).single();
+            state.user = {
+                id: authUser.id,
+                email: authUser.email,
+                username: profile?.username || authUser.email.split('@')[0],
+                full_name: profile?.full_name || '',
+                avatar_url: profile?.avatar_url || `https://placehold.co/100x100/E50914/FFFFFF?text=${(authUser.email[0] || 'U').toUpperCase()}`,
+                bio: profile?.bio || '',
+                role: profile?.role || 'user'
+            };
+            updateHeaderAuth();
+        }
+
+        async function fetchLiveSupabaseData() {
+            if (!isSupabaseConnected) return;
+            try {
+                const { data: vids } = await supabaseClient.from('videos').select('*').order('created_at', { ascending: false });
+                if (vids && vids.length) state.videos = vids;
+                const { data: chs } = await supabaseClient.from('channels').select('*');
+                if (chs && chs.length) state.channels = chs;
+                renderCurrentPage();
+            } catch (e) {
+                console.warn('Supabase fetch warning:', e.message);
+            }
+        }
+
+        function updateBackendBadge() {
+            const btn = document.getElementById('supabase-status-btn');
+            const footer = document.getElementById('footer-mode-indicator');
+            if (isSupabaseConnected) {
+                if (btn) {
+                    btn.className = 'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 transition';
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Supabase Live</span>`;
+                }
+                if (footer) footer.textContent = 'Mode: Connected to Live Supabase Backend';
+            } else {
+                if (btn) {
+                    btn.className = 'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-500/40 bg-amber-500/10 text-amber-300 transition hover:bg-amber-500/20';
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Backend Setup</span>`;
+                }
+            }
+        }
+
+        // ============================================================
+        // 2. UI HELPERS (TOAST, MODAL, NAV, FORMATTERS)
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600/95 border-emerald-400/30',
+                error: 'bg-red-600/95 border-red-400/30',
+                info: 'bg-zinc-800/95 border-white/10'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border text-white text-sm shadow-2xl transform transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function formatViews(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return String(num || 0);
+        }
+
+        function timeAgo(iso) {
+            const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+            if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+            return Math.floor(diff / 86400) + 'd ago';
+        }
+
+        function getChannelById(id) {
+            return state.channels.find(c => c.id === id) || { id: 'ch-unknown', name: 'StreamX Creator', logo_url: 'https://placehold.co/80x80/333/FFF?text=SX', subscribers_count: 0 };
+        }
+
+        function openModal(html) {
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-overlay') closeModal();
+        });
+
+        function openSupabaseModal() {
+            openModal(`
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-brand-border pb-3">
+                        <h3 class="text-lg font-bold flex items-center gap-2"><i data-lucide="database" class="w-5 h-5 text-brand-red"></i> Supabase Backend Configuration</h3>
+                        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        Connect your own Supabase project to enable live authentication, PostgreSQL database storage, and video file uploads. Leave empty to continue exploring in interactive demo mode.
+                    </p>
+                    <form onsubmit="handleConnectSupabase(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Supabase Project URL</label>
+                            <input id="sb-url-input" type="url" placeholder="https://your-project.supabase.co" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-red focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Supabase Anon Public Key</label>
+                            <input id="sb-key-input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-black border border-brand-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-red focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white font-semibold text-sm transition">Connect Supabase Project</button>
+                    </form>
+                    <div class="border-t border-brand-border pt-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-gray-200">Complete SQL Schema (10 Tables + RLS)</span>
+                            <button onclick="copySqlSchema()" class="text-xs px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">Copy SQL</button>
+                        </div>
+                        <textarea readonly id="sql-schema-text" class="w-full h-44 bg-black border border-brand-border rounded-lg p-3 text-[11px] font-mono text-emerald-400 focus:outline-none">${escapeHtml(SUPABASE_SQL_SCHEMA)}</textarea>
+                    </div>
+                </div>
+            `);
+        }
+
+        async function handleConnectSupabase(e) {
+            e.preventDefault();
+            const url = document.getElementById('sb-url-input').value.trim();
+            const key = document.getElementById('sb-key-input').value.trim();
+            const ok = await tryInitSupabase(url, key);
+            if (ok) closeModal();
+        }
+
+        function copySqlSchema() {
+            const ta = document.getElementById('sql-schema-text');
+            ta.select();
+            document.execCommand('copy');
+            showToast('SQL schema copied to clipboard!', 'success');
+        }
+
+        // Mobile Drawer & Notifications
+        document.getElementById('mobile-menu-btn').onclick = () => document.getElementById('mobile-drawer').classList.remove('hidden');
+        function closeMobileMenu() { document.getElementById('mobile-drawer').classList.add('hidden'); }
+        function toggleNotifications() {
+            const dd = document.getElementById('notif-dropdown');
+            dd.classList.toggle('hidden');
+            renderNotifications();
+        }
+        function renderNotifications() {
+            const list = document.getElementById('notif-list');
+            const badge = document.getElementById('notif-badge');
+            const unread = state.notifications.filter(n => !n.read).length;
+            if (badge) badge.classList.toggle('hidden', unread === 0);
+            if (!list) return;
+            if (!state.notifications.length) {
+                list.innerHTML = `<div class="p-4 text-center text-gray-500 text-xs">No notifications yet.</div>`;
+                return;
+            }
+            list.innerHTML = state.notifications.map(n => `
+                <div class="p-3 ${n.read ? 'opacity-60' : 'bg-white/5'} flex gap-2.5">
+                    <span class="w-2 h-2 mt-1.5 rounded-full shrink-0 ${n.read ? 'bg-gray-600' : 'bg-brand-red'}"></span>
+                    <div>
+                        <p class="text-xs text-gray-200">${escapeHtml(n.text)}</p>
+                        <span class="text-[10px] text-gray-500">${timeAgo(n.created_at)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function markAllNotifsRead() {
+            state.notifications.forEach(n => n.read = true);
+            renderNotifications();
+        }
+
+        function updateHeaderAuth() {
+            const area = document.getElementById('header-auth-area');
+            if (!area) return;
+            if (state.user) {
+                area.innerHTML = `
+                    <button onclick="navigate('dashboard')" class="flex items-center gap-2 p-1 pr-3 rounded-full bg-white/10 hover:bg-white/20 transition">
+                        <img src="${state.user.avatar_url}" alt="Avatar" class="w-7 h-7 rounded-full object-cover">
+                        <span class="hidden sm:inline text-xs font-semibold">${escapeHtml(state.user.username)}</span>
+                    </button>
+                `;
+            } else {
+                area.innerHTML = `<button onclick="navigate('signin')" class="px-4 py-1.5 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white text-sm font-semibold transition">Sign In</button>`;
+            }
+        }
+
+        // ============================================================
+        // 3. ROUTER & NAVIGATION
+        // ============================================================
+        function navigate(page, params = {}) {
+            state.currentPage = page;
+            state.pageParams = params;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('notif-dropdown')?.classList.add('hidden');
+            // Highlight nav
+            document.querySelectorAll('.nav-link').forEach(el => {
+                el.classList.toggle('text-white', el.dataset.page === page);
+                el.classList.toggle('font-bold', el.dataset.page === page);
+            });
+            renderCurrentPage();
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const q = (document.getElementById('global-search')?.value || document.getElementById('mobile-search')?.value || '').trim();
+            navigate('search', { query: q });
+        }
+
+        function renderCurrentPage() {
+            const root = document.getElementById('app-root');
+            switch (state.currentPage) {
+                case 'home': root.innerHTML = renderHomePage(); break;
+                case 'movies': root.innerHTML = renderGridPage('Movies & Originals', state.videos.filter(v => v.is_movie)); break;
+                case 'trending': root.innerHTML = renderGridPage('Trending Now', [...state.videos].sort((a,b) => b.views - a.views)); break;
+                case 'categories': root.innerHTML = renderCategoriesPage(state.pageParams.category); break;
+                case 'search': root.innerHTML = renderSearchPage(state.pageParams.query || ''); break;
+                case 'watch': root.innerHTML = renderWatchPage(state.pageParams.id); initVideoPlayer(state.pageParams.id); break;
+                case 'channel': root.innerHTML = renderChannelPage(state.pageParams.id); break;
+                case 'create-channel': root.innerHTML = renderCreateChannelPage(); break;
+                case 'upload': root.innerHTML = renderUploadPage(); break;
+                case 'signin': root.innerHTML = renderAuthPage('signin'); break;
+                case 'signup': root.innerHTML = renderAuthPage('signup'); break;
+                case 'dashboard': root.innerHTML = renderDashboardPage(); break;
+                case 'history': root.innerHTML = renderLibraryPage('Watch History', state.watchHistory); break;
+                case 'watch-later': root.innerHTML = renderLibraryPage('Watch Later', state.watchLater); break;
+                case 'playlists': root.innerHTML = renderPlaylistsPage(); break;
+                case 'settings': root.innerHTML = renderSettingsPage(); break;
+                case 'admin': root.innerHTML = renderAdminPage(); break;
+                default: root.innerHTML = renderHomePage();
+            }
+            lucide.createIcons();
+            renderNotifications();
+        }
+
+        // Reusable Video Card Component
+        function videoCardHtml(v) {
+            const ch = getChannelById(v.channel_id);
+            return `
+                <div class="video-card bg-brand-card rounded-xl overflow-hidden border border-white/5 cursor-pointer flex flex-col shrink-0 w-64 sm:w-72" onclick="navigate('watch', {id: '${v.id}'})">
+                    <div class="relative aspect-video bg-black overflow-hidden">
+                        <img src="${v.thumbnail_url}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/1C1C1C/E50914?text=StreamX'">
+                        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-[11px] font-semibold text-white">${v.duration}</span>
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-red/90 text-[10px] font-bold uppercase tracking-wider text-white">${escapeHtml(v.category)}</span>
+                    </div>
+                    <div class="p-3 flex gap-2.5 flex-1">
+                        <img src="${ch.logo_url}" class="w-8 h-8 rounded-full object-cover shrink-0 mt-0.5" onclick="event.stopPropagation(); navigate('channel', {id: '${ch.id}'})">
+                        <div class="min-w-0">
+                            <h3 class="text-sm font-semibold text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h3>
+                            <p class="text-xs text-gray-400 mt-1 hover:text-white" onclick="event.stopPropagation(); navigate('channel', {id: '${ch.id}'})">${escapeHtml(ch.name)}</p>
+                            <p class="text-[11px] text-gray-500">${formatViews(v.views)} views • ${timeAgo(v.created_at)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 4. PAGE RENDERERS
+        // ============================================================
+        function renderHomePage() {
+            const featured = state.videos[0];
+            const trending = [...state.videos].sort((a,b) => b.views - a.views);
+            const recent = [...state.videos].sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+            const continueVids = state.watchHistory.map(id => state.videos.find(v => v.id === id)).filter(Boolean);
+
+            return `
+                <!-- Hero Banner -->
+                <section class="relative w-full h-[65vh] min-h-[420px] max-h-[620px] flex items-end overflow-hidden">
+                    <img src="${featured.thumbnail_url}" class="absolute inset-0 w-full h-full object-cover scale-105 opacity-60">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-bg via-brand-bg/50 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-brand-bg via-brand-bg/60 to-transparent"></div>
+                    <div class="relative z-10 max-w-3xl px-6 lg:px-12 pb-12 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded bg-brand-red text-xs font-bold uppercase tracking-wider">Featured Premiere</span>
+                            <span class="text-xs text-gray-300 font-medium">${escapeHtml(featured.category)} • ${featured.duration}</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">${escapeHtml(featured.title)}</h1>
+                        <p class="text-sm sm:text-base text-gray-300 line-clamp-3 max-w-2xl">${escapeHtml(featured.description)}</p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button onclick="navigate('watch', {id: '${featured.id}'})" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm shadow-lg shadow-red-900/40 transition">
+                                <i data-lucide="play" class="w-4 h-4 fill-white"></i> Play Now
+                            </button>
+                            <button onclick="navigate('watch', {id: '${featured.id}'})" class="flex items-center gap-2 px-6 py-3 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-sm transition">
+                                <i data-lucide="info" class="w-4 h-4"></i> More Info
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="px-4 lg:px-12 space-y-10 -mt-4 relative z-20">
+                    <!-- Category Pills -->
+                    <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar py-2">
+                        <button onclick="navigate('home')" class="px-4 py-1.5 rounded-full bg-white text-black text-xs font-bold shrink-0">All</button>
+                        ${CATEGORIES.map(cat => `
+                            <button onclick="navigate('categories', {category: '${cat}'})" class="px-4 py-1.5 rounded-full bg-white/10 hover:bg-brand-red text-white text-xs font-medium shrink-0 transition">${cat}</button>
+                        `).join('')}
+                    </div>
+
+                    ${continueVids.length ? `
+                        <section>
+                            <h2 class="text-lg sm:text-xl font-bold mb-4 flex items-center gap-2"><i data-lucide="clock" class="w-5 h-5 text-brand-red"></i> Continue Watching</h2>
+                            <div class="flex gap-4 overflow-x-auto hide-scrollbar pb-3">
+                                ${continueVids.map(videoCardHtml).join('')}
+                            </div>
+                        </section>
+                    ` : ''}
+
+                    <!-- Trending -->
+                    <section>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2"><i data-lucide="flame" class="w-5 h-5 text-brand-red"></i> Trending Movies & Videos</h2>
+                            <button onclick="navigate('trending')" class="text-xs text-gray-400 hover:text-white">See all →</button>
+                        </div>
+                        <div class="flex gap-4 overflow-x-auto hide-scrollbar pb-3">
+                            ${trending.map(videoCardHtml).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Recently Uploaded -->
+                    <section>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-brand-red"></i> Recently Uploaded</h2>
+                        </div>
+                        <div class="flex gap-4 overflow-x-auto hide-scrollbar pb-3">
+                            ${recent.map(videoCardHtml).join('')}
+                        </div>
+                    </section>
+
+                    <!-- Popular Channels -->
+                    <section>
+                        <h2 class="text-lg sm:text-xl font-bold mb-4 flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 text-brand-red"></i> Popular Channels</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${state.channels.map(ch => `
+                                <div onclick="navigate('channel', {id: '${ch.id}'})" class="bg-brand-card border border-white/5 hover:border-brand-red/50 rounded-xl p-4 flex items-center gap-4 cursor-pointer transition">
+                                    <img src="${ch.logo_url}" class="w-16 h-16 rounded-full object-cover shrink-0">
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="font-bold text-white truncate">${escapeHtml(ch.name)}</h3>
+                                        <p class="text-xs text-gray-400">${formatViews(ch.subscribers_count)} subscribers</p>
+                                        <p class="text-xs text-gray-500 line-clamp-1 mt-1">${escapeHtml(ch.description)}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        function renderGridPage(title, videos) {
+            return `
+                <div class="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-6">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">${escapeHtml(title)}</h1>
+                    ${videos.length ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                            ${videos.map(v => videoCardHtml(v).replace('w-64 sm:w-72', 'w-full')).join('')}
+                        </div>
+                    ` : `<p class="text-gray-400 py-12 text-center">No videos found.</p>`}
+                </div>
+            `;
+        }
+
+        function renderCategoriesPage(selectedCat = 'Action') {
+            const cat = selectedCat || 'Action';
+            const filtered = state.videos.filter(v => v.category === cat);
+            return `
+                <div class="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-6">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">Browse by Category</h1>
+                    <div class="flex flex-wrap gap-2">
+                        ${CATEGORIES.map(c => `
+                            <button onclick="navigate('categories', {category: '${c}'})" class="px-4 py-2 rounded-full text-sm font-semibold transition ${c === cat ? 'bg-brand-red text-white' : 'bg-white/10 text-gray-300 hover:bg-white/20'}">${c}</button>
+                        `).join('')}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                        ${filtered.length ? filtered.map(v => videoCardHtml(v).replace('w-64 sm:w-72', 'w-full')).join('') : `<p class="text-gray-400 col-span-full py-12 text-center">No videos in ${escapeHtml(cat)} yet. Be the first to upload!</p>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSearchPage(query) {
+            const q = query.toLowerCase();
+            const matchedVideos = state.videos.filter(v => v.title.toLowerCase().includes(q) || v.description.toLowerCase().includes(q) || v.category.toLowerCase().includes(q));
+            const matchedChannels = state.channels.filter(c => c.name.toLowerCase().includes(q));
+            return `
+                <div class="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+                    <h1 class="text-2xl font-bold">Search results for "<span class="text-brand-red">${escapeHtml(query)}</span>"</h1>
+                    ${matchedChannels.length ? `
+                        <div class="space-y-3">
+                            <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider">Channels</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                ${matchedChannels.map(ch => `
+                                    <div onclick="navigate('channel', {id: '${ch.id}'})" class="bg-brand-card border border-white/5 rounded-xl p-4 flex items-center gap-3 cursor-pointer">
+                                        <img src="${ch.logo_url}" class="w-12 h-12 rounded-full object-cover">
+                                        <div><h3 class="font-bold text-sm">${escapeHtml(ch.name)}</h3><p class="text-xs text-gray-400">${formatViews(ch.subscribers_count)} subscribers</p></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    <div class="space-y-3">
+                        <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider">Videos (${matchedVideos.length})</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                            ${matchedVideos.length ? matchedVideos.map(v => videoCardHtml(v).replace('w-64 sm:w-72', 'w-full')).join('') : `<p class="text-gray-400 col-span-full py-10">No videos matched your search.</p>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 5. VIDEO PLAYER PAGE & INTERACTIONS
+        // ============================================================
+        function renderWatchPage(videoId) {
+            const video = state.videos.find(v => v.id === videoId) || state.videos[0];
+            if (!video) return `<div class="p-12 text-center">Video not found.</div>`;
+            // Add to watch history
+            if (!state.watchHistory.includes(video.id)) state.watchHistory.unshift(video.id);
+
+            const channel = getChannelById(video.channel_id);
+            const isSub = state.subscriptions.includes(channel.id);
+            const userLike = state.likes.find(l => l.video_id === video.id)?.type;
+            const inWatchLater = state.watchLater.includes(video.id);
+            const upNext = state.videos.filter(v => v.id !== video.id);
+            const comments = state.comments.filter(c => c.video_id === video.id && !c.parent_id);
+
+            return `
+                <div class="max-w-[1600px] mx-auto px-4 lg:px-8 py-6 grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    <!-- Main Player Column -->
+                    <div class="xl:col-span-2 space-y-4">
+                        <div class="player-wrapper relative bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10 aspect-video group">
+                            <video id="streamx-video" src="${video.video_url}" poster="${video.thumbnail_url}" class="w-full h-full object-contain bg-black" controls playsinline></video>
+                        </div>
+
+                        <h1 class="text-xl sm:text-2xl font-bold leading-snug">${escapeHtml(video.title)}</h1>
+
+                        <!-- Channel & Action Bar -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+                            <div class="flex items-center gap-3">
+                                <img src="${channel.logo_url}" class="w-11 h-11 rounded-full object-cover cursor-pointer" onclick="navigate('channel', {id: '${channel.id}'})">
+                                <div>
+                                    <h3 class="font-bold text-sm cursor-pointer hover:text-brand-red" onclick="navigate('channel', {id: '${channel.id}'})">${escapeHtml(channel.name)}</h3>
+                                    <p class="text-xs text-gray-400">${formatViews(channel.subscribers_count)} subscribers</p>
+                                </div>
+                                <button onclick="toggleSubscribe('${channel.id}')" class="ml-3 px-4 py-2 rounded-full text-xs font-bold transition ${isSub ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-brand-red text-white hover:bg-brand-darkRed'}">
+                                    ${isSub ? 'Subscribed' : 'Subscribe'}
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center bg-white/10 rounded-full overflow-hidden">
+                                    <button onclick="toggleLike('${video.id}', 'like')" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold hover:bg-white/10 ${userLike === 'like' ? 'text-brand-red' : 'text-white'}">
+                                        <i data-lucide="thumbs-up" class="w-4 h-4"></i> ${formatViews(video.likes_count)}
+                                    </button>
+                                    <span class="w-px h-5 bg-white/15"></span>
+                                    <button onclick="toggleLike('${video.id}', 'dislike')" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold hover:bg-white/10 ${userLike === 'dislike' ? 'text-brand-red' : 'text-white'}">
+                                        <i data-lucide="thumbs-down" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <button onclick="toggleWatchLater('${video.id}')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold ${inWatchLater ? 'text-brand-red' : 'text-white'}">
+                                    <i data-lucide="clock" class="w-4 h-4"></i> ${inWatchLater ? 'Saved' : 'Watch Later'}
+                                </button>
+                                <button onclick="shareVideo('${video.id}')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white">
+                                    <i data-lucide="share-2" class="w-4 h-4"></i> Share
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Description & Speed/Controls -->
+                        <div class="bg-brand-surface border border-white/5 rounded-xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+                                <span><strong class="text-white">${formatViews(video.views)} views</strong> • Uploaded ${timeAgo(video.created_at)} • ${escapeHtml(video.category)}</span>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-gray-400">Speed:</label>
+                                    <select onchange="setPlaybackSpeed(this.value)" class="bg-black border border-brand-border rounded px-2 py-1 text-white text-xs">
+                                        <option value="0.5">0.5x</option>
+                                        <option value="1" selected>1x (Normal)</option>
+                                        <option value="1.25">1.25x</option>
+                                        <option value="1.5">1.5x</option>
+                                        <option value="2">2x</option>
+                                    </select>
+                                    <button onclick="skipVideo(-10)" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white">-10s</button>
+                                    <button onclick="skipVideo(10)" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-white">+10s</button>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-200 leading-relaxed whitespace-pre-line">${escapeHtml(video.description)}</p>
+                        </div>
+
+                        <!-- Comments Section -->
+                        <div class="space-y-4 pt-2">
+                            <h3 class="text-lg font-bold">${state.comments.filter(c => c.video_id === video.id).length} Comments</h3>
+                            <form onsubmit="addComment(event, '${video.id}')" class="flex gap-3">
+                                <img src="${state.user?.avatar_url || 'https://placehold.co/40x40/333/FFF?text=U'}" class="w-9 h-9 rounded-full object-cover shrink-0">
+                                <div class="flex-1 flex gap-2">
+                                    <input id="comment-input" type="text" required placeholder="Add a comment..." class="flex-1 bg-transparent border-b border-brand-border focus:border-brand-red text-sm py-2 text-white focus:outline-none">
+                                    <button type="submit" class="px-4 py-2 rounded-full bg-brand-red hover:bg-brand-darkRed text-white text-xs font-bold shrink-0">Comment</button>
+                                </div>
+                            </form>
+                            <div class="space-y-4">
+                                ${comments.map(c => `
+                                    <div class="flex gap-3">
+                                        <img src="${c.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0">
+                                        <div class="flex-1 space-y-1">
+                                            <div class="flex items-center gap-2 text-xs">
+                                                <span class="font-bold text-white">@${escapeHtml(c.username)}</span>
+                                                <span class="text-gray-500">${timeAgo(c.created_at)}</span>
+                                            </div>
+                                            <p class="text-sm text-gray-200">${escapeHtml(c.text)}</p>
+                                            ${state.comments.filter(r => r.parent_id === c.id).map(r => `
+                                                <div class="flex gap-2.5 mt-3 pl-4 border-l-2 border-brand-border">
+                                                    <img src="${r.avatar}" class="w-7 h-7 rounded-full object-cover shrink-0">
+                                                    <div>
+                                                        <div class="flex items-center gap-2 text-xs">
+                                                            <span class="font-bold text-white">@${escapeHtml(r.username)}</span>
+                                                            <span class="text-gray-500">${timeAgo(r.created_at)}</span>
+                                                        </div>
+                                                        <p class="text-xs text-gray-300 mt-0.5">${escapeHtml(r.text)}</p>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Up Next Column -->
+                    <div class="space-y-3">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-gray-400">Up Next</h3>
+                        ${upNext.map(v => `
+                            <div onclick="navigate('watch', {id: '${v.id}'})" class="flex gap-3 p-2 rounded-xl hover:bg-white/5 cursor-pointer transition">
+                                <div class="relative w-40 aspect-video rounded-lg overflow-hidden shrink-0 bg-black">
+                                    <img src="${v.thumbnail_url}" class="w-full h-full object-cover">
+                                    <span class="absolute bottom-1 right-1 px-1 rounded bg-black/80 text-[10px] font-semibold">${v.duration}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="text-sm font-semibold text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h4>
+                                    <p class="text-xs text-gray-400 mt-1">${escapeHtml(getChannelById(v.channel_id).name)}</p>
+                                    <p class="text-[11px] text-gray-500">${formatViews(v.views)} views</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function initVideoPlayer(videoId) {
+            const vid = document.getElementById('streamx-video');
+            if (!vid) return;
+            vid.addEventListener('ended', () => {
+                const next = state.videos.find(v => v.id !== videoId);
+                if (next) {
+                    showToast('Auto-playing next video...', 'info');
+                    navigate('watch', { id: next.id });
+                }
+            });
+        }
+        function setPlaybackSpeed(rate) {
+            const vid = document.getElementById('streamx-video');
+            if (vid) vid.playbackRate = parseFloat(rate);
+        }
+        function skipVideo(seconds) {
+            const vid = document.getElementById('streamx-video');
+            if (vid) vid.currentTime = Math.max(0, vid.currentTime + seconds);
+        }
+        function toggleSubscribe(channelId) {
+            const ch = getChannelById(channelId);
+            const idx = state.subscriptions.indexOf(channelId);
+            if (idx >= 0) {
+                state.subscriptions.splice(idx, 1);
+                ch.subscribers_count = Math.max(0, ch.subscribers_count - 1);
+                showToast(`Unsubscribed from ${ch.name}`, 'info');
+            } else {
+                state.subscriptions.push(channelId);
+                ch.subscribers_count += 1;
+                showToast(`Subscribed to ${ch.name}!`, 'success');
+            }
+            renderCurrentPage();
+        }
+        function toggleLike(videoId, type) {
+            const v = state.videos.find(x => x.id === videoId);
+            if (!v) return;
+            const existing = state.likes.find(l => l.video_id === videoId);
+            if (existing) {
+                if (existing.type === type) {
+                    state.likes = state.likes.filter(l => l.video_id !== videoId);
+                    if (type === 'like') v.likes_count--; else v.dislikes_count--;
+                } else {
+                    if (existing.type === 'like') { v.likes_count--; v.dislikes_count++; }
+                    else { v.dislikes_count--; v.likes_count++; }
+                    existing.type = type;
+                }
+            } else {
+                state.likes.push({ video_id: videoId, type });
+                if (type === 'like') v.likes_count++; else v.dislikes_count++;
+            }
+            renderCurrentPage();
+        }
+        function toggleWatchLater(videoId) {
+            const idx = state.watchLater.indexOf(videoId);
+            if (idx >= 0) { state.watchLater.splice(idx, 1); showToast('Removed from Watch Later', 'info'); }
+            else { state.watchLater.push(videoId); showToast('Saved to Watch Later!', 'success'); }
+            renderCurrentPage();
+        }
+        function shareVideo(videoId) {
+            const url = window.location.href.split('#')[0] + '#watch-' + videoId;
+            const el = document.createElement('textarea');
+            el.value = url;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('Video link copied to clipboard!', 'success');
+        }
+        function addComment(e, videoId) {
+            e.preventDefault();
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+            state.comments.unshift({
+                id: 'c-' + Date.now(),
+                video_id: videoId,
+                user_id: state.user?.id || 'guest',
+                username: state.user?.username || 'GuestViewer',
+                avatar: state.user?.avatar_url || 'https://placehold.co/40x40/E50914/FFF?text=G',
+                text,
+                parent_id: null,
+                created_at: new Date().toISOString()
+            });
+            showToast('Comment posted!', 'success');
+            renderCurrentPage();
+        }
+
+        // ============================================================
+        // 6. CHANNEL, UPLOAD, AUTH, DASHBOARD, ADMIN PAGES
+        // ============================================================
+        function renderChannelPage(channelId) {
+            const ch = state.channels.find(c => c.id === channelId) || state.channels[0];
+            const vids = state.videos.filter(v => v.channel_id === ch.id);
+            const isSub = state.subscriptions.includes(ch.id);
+            return `
+                <div>
+                    <div class="w-full h-44 sm:h-60 bg-black overflow-hidden">
+                        <img src="${ch.banner_url}" class="w-full h-full object-cover opacity-80">
+                    </div>
+                    <div class="max-w-7xl mx-auto px-4 lg:px-10">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 pb-6 border-b border-brand-border">
+                            <div class="flex items-end gap-4">
+                                <img src="${ch.logo_url}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-brand-bg object-cover shadow-xl">
+                                <div class="pb-1">
+                                    <h1 class="text-2xl sm:text-3xl font-extrabold">${escapeHtml(ch.name)}</h1>
+                                    <p class="text-xs text-gray-400">@${escapeHtml(ch.handle)} • ${formatViews(ch.subscribers_count)} subscribers • ${vids.length} videos</p>
+                                </div>
+                            </div>
+                            <button onclick="toggleSubscribe('${ch.id}')" class="px-6 py-2.5 rounded-full text-sm font-bold transition ${isSub ? 'bg-white/15 text-white' : 'bg-brand-red text-white hover:bg-brand-darkRed'}">
+                                ${isSub ? 'Subscribed' : 'Subscribe'}
+                            </button>
+                        </div>
+                        <div class="py-5 border-b border-brand-border/60">
+                            <p class="text-xs font-bold uppercase tracking-widest text-brand-red">Creator Name</p>
+                            <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase mt-1">ANSHU YADAV</h2>
+                        </div>
+                        <p class="text-sm text-gray-300 py-4 max-w-3xl">${escapeHtml(ch.description)}</p>
+                        <h2 class="text-lg font-bold mb-4">Videos</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-12">
+                            ${vids.length ? vids.map(v => videoCardHtml(v).replace('w-64 sm:w-72', 'w-full')).join('') : `<p class="text-gray-500 col-span-full py-10">No videos uploaded to this channel yet.</p>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCreateChannelPage() {
+            return `
+                <div class="max-w-2xl mx-auto px-4 py-10">
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-6 sm:p-8 space-y-6">
+                        <h1 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="tv" class="w-6 h-6 text-brand-red"></i> Create Your Channel</h1>
+                        <form onsubmit="handleCreateChannel(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Channel Name</label>
+                                <input id="ch-name" type="text" required placeholder="e.g. CinemaLab" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Custom URL Handle</label>
+                                <input id="ch-handle" type="text" required placeholder="cinemalab" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Channel Description</label>
+                                <textarea id="ch-desc" rows="3" placeholder="Tell viewers about your channel..." class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm transition">Create Channel</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleCreateChannel(e) {
+            e.preventDefault();
+            const name = document.getElementById('ch-name').value.trim();
+            const handle = document.getElementById('ch-handle').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            const desc = document.getElementById('ch-desc').value.trim();
+            const newCh = {
+                id: 'ch-' + Date.now(),
+                owner_id: state.user?.id || 'guest',
+                name,
+                handle: handle || 'creator',
+                description: desc,
+                logo_url: `https://placehold.co/160x160/E50914/FFFFFF?text=${encodeURIComponent(name.slice(0,2).toUpperCase())}`,
+                banner_url: `https://placehold.co/1200x320/1A1A1A/E50914?text=${encodeURIComponent(name)}`,
+                subscribers_count: 1
+            };
+            state.channels.unshift(newCh);
+            showToast(`Channel "${name}" created!`, 'success');
+            navigate('channel', { id: newCh.id });
+        }
+
+        function renderUploadPage() {
+            return `
+                <div class="max-w-3xl mx-auto px-4 py-10">
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-6 sm:p-8 space-y-6">
+                        <h1 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="upload-cloud" class="w-6 h-6 text-brand-red"></i> Upload Video</h1>
+                        <form onsubmit="handleUploadVideo(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Video File (MP4/WebM) — auto-fills title & description</label>
+                                <input id="up-file" type="file" accept="video/*" onchange="autoFillFromVideoFile(this)" class="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Custom Thumbnail (JPG/PNG/WebP)</label>
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                    <input id="up-thumb" type="file" accept="image/*" onchange="previewThumbnail(this)" class="flex-1 text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20">
+                                    <img id="up-thumb-preview" src="https://placehold.co/160x90/1A1A1A/E50914?text=Preview" alt="Thumbnail preview" class="w-32 aspect-video rounded-lg object-cover border border-brand-border hidden">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Video Title *</label>
+                                <input id="up-title" type="text" required placeholder="Enter a catchy title" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 mb-1">Description</label>
+                                <textarea id="up-desc" rows="3" placeholder="Describe your video..." class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none"></textarea>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">Category</label>
+                                    <select id="up-cat" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white">
+                                        ${CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-400 mb-1">Visibility</label>
+                                    <select id="up-vis" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white">
+                                        <option value="Public">Public</option>
+                                        <option value="Unlisted">Unlisted</option>
+                                        <option value="Private">Private</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="upload-progress-wrap" class="hidden space-y-1">
+                                <div class="w-full h-2 rounded-full bg-black overflow-hidden">
+                                    <div id="upload-progress-bar" class="h-full bg-brand-red transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <p id="upload-progress-text" class="text-xs text-gray-400">Uploading... 0%</p>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm transition">Publish Video</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function goToMyChannel() {
+            const myChannel = state.user
+                ? state.channels.find(c => c.owner_id === state.user.id)
+                : null;
+            if (myChannel) {
+                navigate('channel', { id: myChannel.id });
+            } else if (state.channels[0]) {
+                navigate('channel', { id: state.channels[0].id });
+            } else {
+                navigate('create-channel');
+            }
+        }
+
+        function autoFillFromVideoFile(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const rawName = file.name.replace(/\.[^/.]+$/, '');
+            const cleanTitle = rawName
+                .replace(/[_\-.]+/g, ' ')
+                .replace(/\b(1080p|720p|4k|hd|bluray|webrip|x264|x265|mp4|mkv)\b/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/\b\w/g, c => c.toUpperCase());
+
+            const titleInput = document.getElementById('up-title');
+            const descInput = document.getElementById('up-desc');
+            if (titleInput && !titleInput.value.trim()) {
+                titleInput.value = cleanTitle || rawName;
+            }
+            if (descInput && !descInput.value.trim()) {
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                descInput.value = `Watch "${cleanTitle || rawName}" now on StreamX. Uploaded from device (${sizeMb} MB). Enjoy high-definition streaming, full playback controls, and more from this creator.`;
+            }
+            showToast('Auto-filled title and description from video file!', 'info');
+        }
+
+        function previewThumbnail(input) {
+            const file = input.files && input.files[0];
+            const preview = document.getElementById('up-thumb-preview');
+            if (!file || !preview) return;
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+        }
+
+        async function handleUploadVideo(e) {
+            e.preventDefault();
+            const title = document.getElementById('up-title').value.trim();
+            const desc = document.getElementById('up-desc').value.trim();
+            const category = document.getElementById('up-cat').value;
+            const visibility = document.getElementById('up-vis').value;
+            const fileInput = document.getElementById('up-file');
+            const thumbInput = document.getElementById('up-thumb');
+
+            const wrap = document.getElementById('upload-progress-wrap');
+            const bar = document.getElementById('upload-progress-bar');
+            const txt = document.getElementById('upload-progress-text');
+            wrap.classList.remove('hidden');
+
+            let videoUrl = SAMPLE_MP4[0];
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (isSupabaseConnected && state.user) {
+                    const path = `${state.user.id}/${Date.now()}-${file.name}`;
+                    bar.style.width = '50%'; txt.textContent = 'Uploading to Supabase Storage...';
+                    const { error } = await supabaseClient.storage.from('videos').upload(path, file);
+                    if (!error) {
+                        const { data } = supabaseClient.storage.from('videos').getPublicUrl(path);
+                        videoUrl = data.publicUrl;
+                    }
+                } else {
+                    videoUrl = URL.createObjectURL(file);
+                }
+            }
+
+            let thumbnailUrl = `https://placehold.co/640x360/1A1A1A/E50914?text=${encodeURIComponent(title.slice(0, 18))}`;
+            if (thumbInput && thumbInput.files && thumbInput.files[0]) {
+                const thumbFile = thumbInput.files[0];
+                if (isSupabaseConnected && state.user) {
+                    const thumbPath = `${state.user.id}/${Date.now()}-${thumbFile.name}`;
+                    const { error } = await supabaseClient.storage.from('thumbnails').upload(thumbPath, thumbFile);
+                    if (!error) {
+                        const { data } = supabaseClient.storage.from('thumbnails').getPublicUrl(thumbPath);
+                        thumbnailUrl = data.publicUrl;
+                    }
+                } else {
+                    thumbnailUrl = URL.createObjectURL(thumbFile);
+                }
+            }
+
+            bar.style.width = '100%'; txt.textContent = 'Upload complete! 100%';
+            const newVid = {
+                id: 'vid-' + Date.now(),
+                title,
+                description: desc || 'Uploaded on StreamX.',
+                video_url: videoUrl,
+                thumbnail_url: thumbnailUrl,
+                category,
+                tags: [category.toLowerCase()],
+                visibility,
+                views: 1,
+                likes_count: 0,
+                dislikes_count: 0,
+                duration: '04:20',
+                is_movie: false,
+                channel_id: state.channels[0]?.id || 'ch-1',
+                owner_id: state.user?.id || 'guest',
+                created_at: new Date().toISOString()
+            };
+            state.videos.unshift(newVid);
+            showToast('Video published successfully!', 'success');
+            navigate('watch', { id: newVid.id });
+        }
+
+        function renderAuthPage(mode = 'signin') {
+            const isSignUp = mode === 'signup';
+            return `
+                <div class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-8 max-w-md w-full space-y-6 shadow-2xl">
+                        <div class="text-center space-y-1">
+                            <h1 class="text-2xl font-extrabold">${isSignUp ? 'Create Account' : 'Sign In to StreamX'}</h1>
+                            <p class="text-xs text-gray-400">${isSupabaseConnected ? 'Connected to Supabase Auth' : 'Demo Auth (Connect Supabase for live accounts)'}</p>
+                        </div>
+                        <form onsubmit="handleAuthSubmit(event, '${mode}')" class="space-y-4">
+                            ${isSignUp ? `
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Username</label>
+                                    <input id="auth-username" type="text" required placeholder="johndoe" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                                </div>
+                            ` : ''}
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Email</label>
+                                <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Password</label>
+                                <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-black border border-brand-border rounded-lg px-3 py-2.5 text-sm text-white focus:border-brand-red focus:outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-lg bg-brand-red hover:bg-brand-darkRed text-white font-bold text-sm transition">
+                                ${isSignUp ? 'Sign Up' : 'Sign In'}
+                            </button>
+                        </form>
+                        <div class="text-center text-xs text-gray-400">
+                            ${isSignUp
+                                ? `Already have an account? <button onclick="navigate('signin')" class="text-brand-red font-semibold hover:underline">Sign In</button>`
+                                : `New to StreamX? <button onclick="navigate('signup')" class="text-brand-red font-semibold hover:underline">Create an account</button>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function handleAuthSubmit(e, mode) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const username = document.getElementById('auth-username')?.value.trim() || email.split('@')[0];
+
+            if (isSupabaseConnected) {
+                try {
+                    const res = mode === 'signup'
+                        ? await supabaseClient.auth.signUp({ email, password })
+                        : await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (res.error) throw res.error;
+                    if (res.data.user) {
+                        await loadUserProfileFromSupabase(res.data.user);
+                        showToast('Signed in with Supabase!', 'success');
+                        navigate('dashboard');
+                        return;
+                    }
+                } catch (err) {
+                    showToast(err.message, 'error');
+                    return;
+                }
+            }
+
+            // Demo fallback login
+            state.user = {
+                id: 'u-demo-' + Date.now(),
+                email,
+                username,
+                avatar_url: `https://placehold.co/100x100/E50914/FFFFFF?text=${encodeURIComponent(username[0].toUpperCase())}`,
+                bio: 'StreamX Creator & Movie Enthusiast',
+                role: 'admin'
+            };
+            updateHeaderAuth();
+            showToast(`Welcome, ${username}!`, 'success');
+            navigate('dashboard');
+        }
+
+        function signOut() {
+            if (isSupabaseConnected) supabaseClient.auth.signOut();
+            state.user = null;
+            updateHeaderAuth();
+            showToast('Signed out.', 'info');
+            navigate('home');
+        }
+
+        function renderLibraryPage(title, idList) {
+            const vids = idList.map(id => state.videos.find(v => v.id === id)).filter(Boolean);
+            return renderGridPage(title, vids);
+        }
+
+        function renderPlaylistsPage() {
+            return `
+                <div class="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-extrabold">My Playlists</h1>
+                        <button onclick="createNewPlaylistPrompt()" class="px-4 py-2 rounded-lg bg-brand-red text-white text-xs font-bold">+ New Playlist</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${state.playlists.map(pl => `
+                            <div class="bg-brand-surface border border-brand-border rounded-xl p-5 space-y-3">
+                                <h3 class="font-bold text-lg">${escapeHtml(pl.name)}</h3>
+                                <p class="text-xs text-gray-400">${pl.video_ids.length} videos</p>
+                                <div class="flex gap-2 overflow-x-auto">
+                                    ${pl.video_ids.map(id => {
+                                        const v = state.videos.find(x => x.id === id);
+                                        return v ? `<img src="${v.thumbnail_url}" class="w-24 aspect-video rounded object-cover cursor-pointer" onclick="navigate('watch', {id: '${v.id}'})">` : '';
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createNewPlaylistPrompt() {
+            const name = 'My Mix #' + (state.playlists.length + 1);
+            state.playlists.push({ id: 'pl-' + Date.now(), name, video_ids: state.videos.slice(0, 2).map(v => v.id) });
+            showToast(`Created playlist "${name}"`, 'success');
+            renderCurrentPage();
+        }
+
+        function renderDashboardPage() {
+            return `
+                <div class="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-brand-border">
+                        <div class="flex items-center gap-4">
+                            <img src="${state.user?.avatar_url || 'https://placehold.co/80x80/E50914/FFF?text=U'}" class="w-16 h-16 rounded-full object-cover">
+                            <div>
+                                <h1 class="text-2xl font-extrabold">${escapeHtml(state.user?.username || 'Guest Creator')}</h1>
+                                <p class="text-xs text-gray-400">${escapeHtml(state.user?.email || 'Sign in to sync with Supabase')}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="navigate('upload')" class="px-4 py-2 rounded-lg bg-brand-red text-white text-xs font-bold">Upload Video</button>
+                            <button onclick="navigate('create-channel')" class="px-4 py-2 rounded-lg bg-white/10 text-white text-xs font-bold">Create Channel</button>
+                            <button onclick="navigate('settings')" class="px-4 py-2 rounded-lg bg-white/10 text-white text-xs font-bold">Settings</button>
+                            ${state.user ? `<button onclick="signOut()" class="px-4 py-2 rounded-lg bg-white/10 text-red-400 text-xs font-bold">Sign Out</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Watch History</p><p class="text-2xl font-extrabold mt-1">${state.watchHistory.length}</p></div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Watch Later</p><p class="text-2xl font-extrabold mt-1">${state.watchLater.length}</p></div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Subscriptions</p><p class="text-2xl font-extrabold mt-1">${state.subscriptions.length}</p></div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Playlists</p><p class="text-2xl font-extrabold mt-1">${state.playlists.length}</p></div>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="navigate('history')" class="px-4 py-2.5 rounded-xl bg-brand-card border border-white/10 text-sm font-semibold hover:border-brand-red">View Watch History</button>
+                        <button onclick="navigate('watch-later')" class="px-4 py-2.5 rounded-xl bg-brand-card border border-white/10 text-sm font-semibold hover:border-brand-red">View Watch Later</button>
+                        <button onclick="navigate('playlists')" class="px-4 py-2.5 rounded-xl bg-brand-card border border-white/10 text-sm font-semibold hover:border-brand-red">My Playlists</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSettingsPage() {
+            return `
+                <div class="max-w-2xl mx-auto px-4 py-10 space-y-6">
+                    <h1 class="text-2xl font-extrabold">Account Settings</h1>
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl p-6 space-y-4">
+                        <p class="text-sm text-gray-300">Manage your StreamX profile and backend connection.</p>
+                        <button onclick="openSupabaseModal()" class="px-4 py-2.5 rounded-lg bg-brand-red text-white text-sm font-bold">Configure Supabase Backend & SQL</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAdminPage() {
+            return `
+                <div class="max-w-7xl mx-auto px-4 lg:px-10 py-8 space-y-8">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-2 text-red-400"><i data-lucide="shield" class="w-7 h-7"></i> Admin Dashboard</h1>
+                        <span class="px-3 py-1 rounded-full bg-red-500/10 border border-red-500/30 text-xs font-bold text-red-400">Administrator Console</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Total Videos</p><p class="text-3xl font-extrabold mt-1">${state.videos.length}</p></div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Total Channels</p><p class="text-3xl font-extrabold mt-1">${state.channels.length}</p></div>
+                        <div class="bg-brand-surface border border-brand-border rounded-xl p-5"><p class="text-xs text-gray-400">Total Comments</p><p class="text-3xl font-extrabold mt-1">${state.comments.length}</p></div>
+                    </div>
+                    <div class="bg-brand-surface border border-brand-border rounded-2xl overflow-hidden">
+                        <div class="p-4 border-b border-brand-border font-bold text-sm">Manage Uploaded Videos</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-black/50 text-gray-400">
+                                    <tr><th class="p-3">Title</th><th class="p-3">Category</th><th class="p-3">Views</th><th class="p-3">Visibility</th><th class="p-3 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-brand-border/50">
+                                    ${state.videos.map(v => `
+                                        <tr class="hover:bg-white/5">
+                                            <td class="p-3 font-semibold text-white">${escapeHtml(v.title)}</td>
+                                            <td class="p-3 text-gray-300">${escapeHtml(v.category)}</td>
+                                            <td class="p-3 text-gray-300">${formatViews(v.views)}</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${v.visibility}</span></td>
+                                            <td class="p-3 text-right">
+                                                <button onclick="deleteVideoAdmin('${v.id}')" class="px-2.5 py-1 rounded bg-red-600/80 hover:bg-red-600 text-white font-semibold">Delete</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function deleteVideoAdmin(id) {
+            state.videos = state.videos.filter(v => v.id !== id);
+            showToast('Video deleted from platform.', 'info');
+            renderCurrentPage();
+        }
+
+        // Boot App
+        window.addEventListener('DOMContentLoaded', () => {
+            seedDemoData();
+            updateBackendBadge();
+            updateHeaderAuth();
+            renderCurrentPage();
+        });
+    </script>
+</body>
+</html>
