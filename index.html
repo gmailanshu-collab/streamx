@@ -6,8 +6,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>StreamX — Video Platform</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -46,7 +49,7 @@
     };
   </script>
   <style>
-    /* Custom scrollbar for sleek dark luxury feel */
+    /* Custom scrollbar for dark luxury aesthetic */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -61,11 +64,21 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #3b3b5e;
     }
+    /* Hide scrollbar utility for horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Frosted glass panel */
     .glass-panel {
       background: rgba(19, 19, 32, 0.78);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
+    /* Subtle gradient border effect */
     .gradient-border {
       position: relative;
     }
@@ -81,13 +94,11 @@
       mask-composite: exclude;
       pointer-events: none;
     }
-    /* Smartphone App Mode when viewport is narrow or phone-like */
+    /* Smartphone App Mode when viewport is narrow */
     body.mobile-app-mode {
       padding-bottom: 4.5rem;
     }
-    body.mobile-app-mode #sidebar {
-      display: none !important;
-    }
+    body.mobile-app-mode #sidebar,
     body.mobile-app-mode #sidebarToggleBtn {
       display: none !important;
     }
@@ -145,7 +156,7 @@
         </button>
       </div>
 
-      <!-- Center: Search Input -->
+      <!-- Center: Desktop Search Input -->
       <div class="flex-1 max-w-xl hidden md:flex items-center">
         <div class="relative w-full flex items-center">
           <input
@@ -172,9 +183,8 @@
         </div>
       </div>
 
-      <!-- Right: Action Buttons (Upload, My Channel, Sign In / Account) -->
+      <!-- Right: Action Buttons (Upload, My Channel, Sign In) -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <!-- Upload Button -->
         <button
           id="openUploadBtn"
           type="button"
@@ -186,7 +196,6 @@
           <span>Upload</span>
         </button>
 
-        <!-- My Channel Button -->
         <button
           id="myChannelBtn"
           type="button"
@@ -198,7 +207,6 @@
           <span class="hidden sm:inline">My Channel</span>
         </button>
 
-        <!-- Sign In / User Pill -->
         <button
           id="authBtn"
           type="button"
@@ -228,7 +236,7 @@
     </div>
   </header>
 
-    <!-- Main Workspace Container -->
+  <!-- Main Workspace Container -->
   <div class="relative z-10 max-w-[1600px] mx-auto flex min-h-[calc(100vh-4rem)]">
     <!-- Collapsible Sidebar -->
     <aside
@@ -273,10 +281,10 @@
           <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
           </svg>
-          <span>Instant Gallery Export</span>
+          <span>Supabase Cloud Sync</span>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Upload any video, customize its cover thumbnail &amp; topic title, and save directly to your device gallery anytime.
+          Upload videos to permanent Supabase Storage, customize cover thumbnails &amp; topic titles, and save to your gallery anytime.
         </p>
       </div>
     </aside>
@@ -306,7 +314,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">Upload to StreamX</h2>
-            <p class="text-xs text-slate-400">Add your video, write a clear topic title, and customize the thumbnail</p>
+            <p class="text-xs text-slate-400">Add your video, write a topic title, and customize the thumbnail</p>
           </div>
         </div>
         <button
@@ -341,7 +349,7 @@
                   Choose a video from your device (MP4, WebM, MOV)
                 </p>
                 <p id="selectedVideoMeta" class="text-xs text-slate-400 mt-0.5">
-                  Or publish a showcase video if testing without a local file
+                  Uploads permanently to Supabase Storage when configured
                 </p>
               </div>
             </div>
@@ -352,11 +360,11 @@
           <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
         </div>
 
-        <!-- Step 2: Direct Title ("What this video is about") + Category -->
+        <!-- Step 2: Direct Title + Category -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2 space-y-1.5">
             <label for="videoTitleInput" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-              2. Video Title (What is this video about?) <span class="text-streamAmber-400">*</span>
+              2. Video Title <span class="text-streamAmber-400">*</span>
             </label>
             <input
               id="videoTitleInput"
@@ -385,10 +393,10 @@
           </div>
         </div>
 
-        <!-- Step 3: "About This Video" Summary -->
+        <!-- Step 3: About This Video -->
         <div class="space-y-1.5">
           <label for="videoAboutInput" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-            3. About This Video (Shown right below the title so viewers know what it's about)
+            3. About This Video
           </label>
           <textarea
             id="videoAboutInput"
@@ -398,7 +406,7 @@
           ></textarea>
         </div>
 
-        <!-- Step 4: Thumbnail Editor (Custom Image OR Styled Cover Generator) -->
+        <!-- Step 4: Thumbnail Editor -->
         <div class="p-4 rounded-2xl bg-obsidian-850/80 border border-white/10 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -461,7 +469,7 @@
               <span class="block text-[11px] font-semibold text-slate-400">Live Thumbnail Preview</span>
               <div
                 id="uploadThumbPreview"
-                class="relative aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-violet-700 via-indigo-900 to-slate-950 flex flex-col justify-between p-4 shadow-lg"
+                class="relative aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-violet-700 via-purple-900 to-obsidian-950 flex flex-col justify-between p-4 shadow-lg"
               >
                 <div class="flex items-center justify-between z-10">
                   <span id="previewThumbBadge" class="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-sm text-[10px] font-bold tracking-wider uppercase text-streamAmber-400 border border-white/15">
@@ -481,16 +489,16 @@
           </div>
         </div>
 
-        <!-- Save to Gallery Checkbox -->
+        <!-- Optional Auto-Download to Gallery Checkbox -->
         <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-streamAmber-500/10 border border-streamAmber-400/30 cursor-pointer">
           <input
             id="autoDownloadCheckbox"
             type="checkbox"
             class="w-4 h-4 rounded accent-amber-400"
           />
-          <div class="flex-1">
+          <div class="flex-1 text-xs">
             <span class="font-bold text-amber-200">Also save/download directly to my device gallery on publish</span>
-            <p class="text-slate-400 mt-0.5">Optional: keep unchecked to only upload without auto-downloading to your phone.</p>
+            <p class="text-slate-400 mt-0.5">Optional: keep unchecked to only upload without auto-downloading.</p>
           </div>
         </label>
 
@@ -504,6 +512,7 @@
             Cancel
           </button>
           <button
+            id="publishSubmitBtn"
             type="submit"
             class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-streamViolet-600 via-purple-600 to-streamAmber-500 hover:brightness-110 text-white text-sm font-bold shadow-glow-violet transition active:scale-95"
           >
@@ -534,7 +543,7 @@
 
         <div>
           <label for="editTitleInput" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-            Video Title (What this video is about)
+            Video Title
           </label>
           <input
             id="editTitleInput"
@@ -575,7 +584,7 @@
           <button id="cancelEditBtn" type="button" class="px-4 py-2 rounded-xl bg-obsidian-850 text-slate-300 text-sm font-medium">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-streamViolet-600 to-streamAmber-500 text-white text-sm font-bold">
+          <button id="saveEditSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-streamViolet-600 to-streamAmber-500 text-white text-sm font-bold">
             Save Changes
           </button>
         </div>
@@ -643,7 +652,7 @@
     <p id="toastMessage" class="text-xs sm:text-sm font-medium text-white"></p>
   </div>
 
-  <!-- Smartphone Bottom App Bar (Appears automatically on smartphone mode) -->
+  <!-- Smartphone Bottom App Bar -->
   <nav
     id="mobileBottomNav"
     class="fixed bottom-0 inset-x-0 z-40 hidden glass-panel border-t border-white/10 px-4 py-2 items-center justify-around"
@@ -689,109 +698,16 @@
     // Supabase Configuration
     // =========================================================================
     const SUPABASE_URL = 'https://ollapzebjesdcpheavez.supabase.co';
-    // TODO: Apni Supabase Dashboard -> Settings -> API se "anon public" key yahan paste karein
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fK0tPWgU27Upou5nsp0fAA__g2BMXzB';
+    const STORAGE_BUCKET = 'videos';
+
     const supabaseClient =
-      window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('YOUR_')
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      window.supabase && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
         : null;
 
-    async function loadVideosFromSupabase() {
-      if (!supabaseClient) return;
-      try {
-        const { data, error } = await supabaseClient
-          .from('videos')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (error) throw error;
-        if (Array.isArray(data) && data.length > 0) {
-          const mapped = data.map((row) => ({
-            id: row.id,
-            title: row.title || 'Untitled Video',
-            about: row.about || '',
-            category: row.category || 'Tech & AI',
-            creator: row.creator || 'StreamX Creator',
-            handle: row.handle || '@streamx.creator',
-            views: row.views || '1 view',
-            uploadedAt: row.uploaded_at || 'Saved on Supabase',
-            duration: row.duration || 'HD',
-            badge: row.badge || 'STREAMX',
-            theme: row.theme || 'violet-amber',
-            customThumbUrl: row.custom_thumb_url || null,
-            videoUrl: row.video_url || DEMO_SAMPLE_VIDEO,
-            isUserUpload: true,
-            isSampleDemo: false
-          }));
-          // Remove duplicates by id so Supabase videos stay clean at the top
-          const supabaseIds = new Set(mapped.map((v) => v.id));
-          const remaining = DEFAULT_VIDEOS.filter((v) => !supabaseIds.has(v.id));
-          state.videos = [...mapped, ...remaining];
-          renderCurrentView();
-        }
-      } catch (err) {
-        showToast('Supabase load warning: ' + (err.message || 'Check table & anon key'));
-      }
-    }
-
-    async function saveVideoToSupabase(video) {
-      if (!supabaseClient) {
-        showToast('Supabase connected: Add your anon key in SUPABASE_ANON_KEY to save online.');
-        return;
-      }
-      try {
-        const { error } = await supabaseClient.from('videos').insert([
-          {
-            id: video.id,
-            title: video.title,
-            about: video.about,
-            category: video.category,
-            creator: video.creator,
-            handle: video.handle,
-            views: video.views,
-            uploaded_at: video.uploadedAt,
-            duration: video.duration,
-            badge: video.badge,
-            theme: video.theme,
-            custom_thumb_url: video.customThumbUrl,
-            video_url: video.videoUrl
-          }
-        ]);
-        if (error) throw error;
-        showToast('Video saved to Supabase successfully!');
-      } catch (err) {
-        showToast('Supabase save failed: ' + (err.message || 'Check videos table'));
-      }
-    }
-
-    async function updateVideoInSupabase(video) {
-      if (!supabaseClient) return;
-      try {
-        const { error } = await supabaseClient
-          .from('videos')
-          .update({
-            title: video.title,
-            about: video.about,
-            custom_thumb_url: video.customThumbUrl
-          })
-          .eq('id', video.id);
-        if (error) throw error;
-      } catch (err) {
-        showToast('Supabase update failed: ' + (err.message || 'Check permissions'));
-      }
-    }
-
-    async function deleteVideoFromSupabase(videoId) {
-      if (!supabaseClient) return;
-      try {
-        const { error } = await supabaseClient.from('videos').delete().eq('id', videoId);
-        if (error) throw error;
-      } catch (err) {
-        showToast('Supabase delete failed: ' + (err.message || 'Check permissions'));
-      }
-    }
-
     // =========================================================================
-    // StreamX Application State & Sample Data
+    // Application Constants & Initial Demo Data
     // =========================================================================
     const CATEGORIES = [
       'All',
@@ -810,14 +726,13 @@
       'blue-indigo': 'from-blue-700 via-indigo-950 to-obsidian-950'
     };
 
-    // Sample playable demo video (publicly hosted sample clip with graceful fallback)
     const DEMO_SAMPLE_VIDEO = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4';
 
     const DEFAULT_VIDEOS = [
       {
         id: 'vid-1',
         title: 'Neon Nights & Synthwave Beats — Late Night Focus Mix',
-        about: 'This video is about relaxing synthwave tracks and atmospheric city visuals designed for deep focus, coding, or late-night unwinding.',
+        about: 'Relaxing synthwave tracks and atmospheric city visuals designed for deep focus, coding, or late-night unwinding.',
         category: 'Music & Vibes',
         creator: 'LunaWave',
         handle: '@lunawave',
@@ -828,12 +743,13 @@
         theme: 'violet-amber',
         customThumbUrl: null,
         videoUrl: DEMO_SAMPLE_VIDEO,
-        isUserUpload: false
+        isUserUpload: false,
+        isSampleDemo: true
       },
       {
         id: 'vid-2',
         title: 'Building Next-Gen Apps Fast — Clean UI Architecture',
-        about: 'This video is about modern interface design, smooth micro-interactions, and structuring fast web experiences that feel effortless.',
+        about: 'Modern interface design, smooth micro-interactions, and structuring fast web experiences that feel effortless.',
         category: 'Tech & AI',
         creator: 'ByteCraft',
         handle: '@bytecraft',
@@ -844,12 +760,13 @@
         theme: 'blue-indigo',
         customThumbUrl: null,
         videoUrl: DEMO_SAMPLE_VIDEO,
-        isUserUpload: false
+        isUserUpload: false,
+        isSampleDemo: true
       },
       {
         id: 'vid-3',
         title: 'Golden Hour Ridge Walk — Scenic Mountain Escape',
-        about: 'This video is about an afternoon hike along high mountain ridges, capturing golden sunlight, crisp air, and panoramic views.',
+        about: 'An afternoon hike along high mountain ridges, capturing golden sunlight, crisp air, and panoramic views.',
         category: 'Travel & Vlog',
         creator: 'SummitTrail',
         handle: '@summittrail',
@@ -860,12 +777,13 @@
         theme: 'emerald-cyan',
         customThumbUrl: null,
         videoUrl: DEMO_SAMPLE_VIDEO,
-        isUserUpload: false
+        isUserUpload: false,
+        isSampleDemo: true
       },
       {
         id: 'vid-4',
         title: 'Color Grading & Thumbnail Secrets for Creators',
-        about: 'This video is about crafting eye-catching thumbnails, balancing contrast, and making every frame pop on a dark cinema screen.',
+        about: 'Crafting eye-catching thumbnails, balancing contrast, and making every frame pop on a dark cinema screen.',
         category: 'Creative Studio',
         creator: 'PixelForge',
         handle: '@pixelforge',
@@ -876,7 +794,8 @@
         theme: 'rose-orange',
         customThumbUrl: null,
         videoUrl: DEMO_SAMPLE_VIDEO,
-        isUserUpload: false
+        isUserUpload: false,
+        isSampleDemo: true
       }
     ];
 
@@ -891,20 +810,21 @@
         handle: '@streamx.creator'
       },
       videos: [...DEFAULT_VIDEOS],
-      // Transient upload form state
       uploadDraft: {
         videoFile: null,
         videoObjectUrl: null,
+        thumbFile: null,
         thumbDataUrl: null,
         theme: 'violet-amber'
       },
       editDraft: {
+        thumbFile: null,
         thumbDataUrl: null
       }
     };
 
     // =========================================================================
-    // Helper & Utility Functions
+    // Utility Helpers
     // =========================================================================
     function showToast(message) {
       const toast = document.getElementById('toastBanner');
@@ -917,7 +837,7 @@
       showToast._timer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 3600);
+      }, 4200);
     }
 
     function escapeHtml(str) {
@@ -929,118 +849,21 @@
         .replace(/'/g, '&#039;');
     }
 
-    /**
-     * Checks whether the current user owns a video so only the uploader
-     * can edit its title, description, or thumbnail.
-     */
     function canUserEditVideo(video) {
-      if (!video) return false;
-      if (!video.isUserUpload) return false;
+      if (!video || !video.isUserUpload) return false;
       const currentHandle = (state.user.handle || '').trim().toLowerCase();
       const videoHandle = (video.handle || '').trim().toLowerCase();
       return Boolean(currentHandle && videoHandle && currentHandle === videoHandle);
     }
 
-    /**
-     * Computes Levenshtein edit distance between two short strings to help
-     * catch spelling mistakes or typos in search queries.
-     */
-    function levenshteinDistance(a, b) {
-      const s = (a || '').toLowerCase();
-      const t = (b || '').toLowerCase();
-      if (!s.length) return t.length;
-      if (!t.length) return s.length;
-
-      const dp = Array.from({ length: s.length + 1 }, () => new Array(t.length + 1).fill(0));
-      for (let i = 0; i <= s.length; i++) dp[i][0] = i;
-      for (let j = 0; j <= t.length; j++) dp[0][j] = j;
-
-      for (let i = 1; i <= s.length; i++) {
-        for (let j = 1; j <= t.length; j++) {
-          const cost = s[i - 1] === t[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(
-            dp[i - 1][j] + 1,
-            dp[i][j - 1] + 1,
-            dp[i - 1][j - 1] + cost
-          );
-        }
-      }
-      return dp[s.length][t.length];
-    }
-
-    /**
-     * Returns true if a query token loosely matches a target word (substring,
-     * shared prefix, or small spelling typo tolerance).
-     */
-    function isFuzzyWordMatch(queryToken, targetWord) {
-      if (!queryToken || !targetWord) return false;
-      if (targetWord.includes(queryToken) || queryToken.includes(targetWord)) return true;
-      if (queryToken.length >= 3 && targetWord.startsWith(queryToken.slice(0, 3))) return true;
-
-      const maxAllowedTypos = queryToken.length <= 4 ? 1 : queryToken.length <= 7 ? 2 : 3;
-      return levenshteinDistance(queryToken, targetWord) <= maxAllowedTypos;
-    }
-
-    /**
-     * Scores a video against a search query so exact and fuzzy/typo matches
-     * still surface relevant videos when words are misspelled.
-     */
-    function scoreVideoForSearch(video, rawQuery) {
-      const cleanedQuery = (rawQuery || '').trim().toLowerCase();
-      if (!cleanedQuery) return { score: 1, hadTypoFallback: false };
-
-      const searchableText = [
-        video.title || '',
-        video.about || '',
-        video.category || '',
-        video.creator || '',
-        video.badge || ''
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      if (searchableText.includes(cleanedQuery)) {
-        return { score: 100, hadTypoFallback: false };
-      }
-
-      const queryTokens = cleanedQuery.split(/[^a-z0-9]+/).filter(Boolean);
-      const targetWords = searchableText.split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
-
-      let exactTokenHits = 0;
-      let fuzzyTokenHits = 0;
-
-      for (const qToken of queryTokens) {
-        if (targetWords.some((w) => w.includes(qToken) || qToken.includes(w))) {
-          exactTokenHits++;
-          fuzzyTokenHits++;
-        } else if (targetWords.some((w) => isFuzzyWordMatch(qToken, w))) {
-          fuzzyTokenHits++;
-        }
-      }
-
-      if (exactTokenHits > 0) {
-        return { score: exactTokenHits * 40 + fuzzyTokenHits * 10, hadTypoFallback: false };
-      }
-
-      if (fuzzyTokenHits > 0) {
-        return { score: fuzzyTokenHits * 20, hadTypoFallback: true };
-      }
-
-      return { score: 0, hadTypoFallback: false };
-    }
-
     function formatDurationFromSeconds(sec) {
-      if (!sec || !isFinite(sec)) return '01:00';
+      if (!sec || !isFinite(sec)) return 'HD';
       const total = Math.max(1, Math.round(sec));
       const mins = Math.floor(total / 60);
       const rem = total % 60;
       return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
     }
 
-    /**
-     * Triggers a direct file download to the user's device / gallery folder.
-     * Supports local Blob/ObjectURL files as well as fallback demo video downloads.
-     */
     function downloadVideoToGallery(video) {
       try {
         const safeTitle = (video.title || 'streamx-video')
@@ -1055,13 +878,125 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-
         showToast(`Saving "${video.title}" to your device gallery/downloads...`);
       } catch (err) {
         showToast('Could not start direct download. Try opening the video stream.');
       }
     }
 
+    function downloadVideoById(videoId) {
+      const vid = state.videos.find((v) => v.id === videoId);
+      if (vid) downloadVideoToGallery(vid);
+    }
+
+    // =========================================================================
+    // Supabase Storage & Database Operations
+    // =========================================================================
+    async function uploadFileToStorage(file, folder) {
+      if (!supabaseClient || !file) return null;
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      return data?.publicUrl || null;
+    }
+
+    async function loadVideosFromSupabase() {
+      if (!supabaseClient) {
+        showToast('Supabase client could not initialize. Check your CDN script and credentials.');
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('videos')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map((row) => ({
+            id: row.id,
+            title: row.title || 'Untitled Video',
+            about: row.about || '',
+            category: row.category || 'Tech & AI',
+            creator: row.creator || 'StreamX Creator',
+            handle: row.handle || '@streamx.creator',
+            views: row.views || '1 view',
+            uploadedAt: row.uploaded_at || 'Saved on Supabase',
+            duration: row.duration || 'HD',
+            badge: row.badge || 'STREAMX',
+            theme: row.theme || 'violet-amber',
+            customThumbUrl: row.custom_thumb_url || null,
+            videoUrl: row.video_url || DEMO_SAMPLE_VIDEO,
+            isUserUpload: true,
+            isSampleDemo: false
+          }));
+          const ids = new Set(mapped.map((v) => v.id));
+          state.videos = [...mapped, ...DEFAULT_VIDEOS.filter((v) => !ids.has(v.id))];
+          renderCurrentView();
+          showToast(`Loaded ${mapped.length} video(s) from Supabase.`);
+        }
+      } catch (err) {
+        showToast('Supabase load warning: ' + (err.message || 'Check videos table & RLS'));
+      }
+    }
+
+    async function saveVideoToSupabase(video) {
+      if (!supabaseClient) {
+        throw new Error('Supabase client is not initialized.');
+      }
+      const { error } = await supabaseClient.from('videos').insert([
+        {
+          id: video.id,
+          title: video.title,
+          about: video.about,
+          category: video.category,
+          creator: video.creator,
+          handle: video.handle,
+          views: video.views,
+          uploaded_at: video.uploadedAt,
+          duration: video.duration,
+          badge: video.badge,
+          theme: video.theme,
+          custom_thumb_url: video.customThumbUrl,
+          video_url: video.videoUrl
+        }
+      ]);
+      if (error) throw error;
+      return true;
+    }
+
+    async function updateVideoInSupabase(video) {
+      if (!supabaseClient) return false;
+      const { error } = await supabaseClient
+        .from('videos')
+        .update({
+          title: video.title,
+          about: video.about,
+          custom_thumb_url: video.customThumbUrl
+        })
+        .eq('id', video.id);
+      if (error) throw error;
+      return true;
+    }
+
+    async function deleteVideoFromSupabase(videoId) {
+      if (!supabaseClient) return false;
+      const { error } = await supabaseClient.from('videos').delete().eq('id', videoId);
+      if (error) throw error;
+      return true;
+    }
+
+    // =========================================================================
+    // Rendering Helpers
+    // =========================================================================
     function renderThumbnailMarkup(video, compact = false) {
       if (video.customThumbUrl) {
         return `
@@ -1087,7 +1022,7 @@
               ${escapeHtml(video.badge || video.category || 'STREAMX')}
             </span>
             <span class="px-2 py-0.5 rounded-md bg-black/75 text-[11px] font-semibold text-white shrink-0">
-              ${escapeHtml(video.duration || '05:00')}
+              ${escapeHtml(video.duration || 'HD')}
             </span>
           </div>
           <div class="z-10">
@@ -1100,32 +1035,23 @@
       `;
     }
 
-    // =========================================================================
-    // Navigation & View Rendering
-    // =========================================================================
     function setView(viewName, videoId = null) {
       state.currentView = viewName;
-      if (videoId) {
-        state.selectedVideoId = videoId;
-      }
+      if (videoId) state.selectedVideoId = videoId;
 
-      // Highlight sidebar items
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const target = btn.getAttribute('data-nav');
         const active =
           (viewName === 'explore' && target === 'explore') ||
           (viewName === 'watch' && target === 'explore') ||
           (viewName === 'channel' && target === 'channel');
-        if (active) {
-          btn.classList.add('bg-streamViolet-600/20', 'text-white', 'border', 'border-streamViolet-500/40');
-          btn.classList.remove('text-slate-300', 'hover:bg-white/5');
-        } else {
-          btn.classList.remove('bg-streamViolet-600/20', 'text-white', 'border', 'border-streamViolet-500/40');
-          btn.classList.add('text-slate-300', 'hover:bg-white/5');
-        }
+        btn.classList.toggle('bg-streamViolet-600/20', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border', active);
+        btn.classList.toggle('border-streamViolet-500/40', active);
+        btn.classList.toggle('text-slate-300', !active);
       });
 
-      // Highlight smartphone bottom app bar items
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
         const target = btn.getAttribute('data-mobile-nav');
         const active =
@@ -1138,9 +1064,7 @@
         btn.classList.toggle('font-semibold', !active);
       });
 
-      const categoryBar = document.getElementById('categoryBar');
-      categoryBar.classList.toggle('hidden', viewName !== 'explore');
-
+      document.getElementById('categoryBar').classList.toggle('hidden', viewName !== 'explore');
       renderCurrentView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1175,114 +1099,27 @@
 
     function getFilteredVideos() {
       const q = state.searchQuery.trim().toLowerCase();
-      const basePool = state.user.signedIn
-        ? state.videos.filter((v) => !v.isSampleDemo)
-        : state.videos;
-
-      const categoryFiltered = basePool.filter(
-        (v) => state.activeCategory === 'All' || v.category === state.activeCategory
-      );
-
-      if (!q) {
-        return {
-          videos: categoryFiltered,
-          usedTypoSuggestions: false,
-          suggestedTopics: [],
-          suggestedVideos: basePool.slice(0, 3)
-        };
-      }
-
-      const scored = categoryFiltered
-        .map((video) => {
-          const result = scoreVideoForSearch(video, q);
-          return { video, ...result };
-        })
-        .filter((item) => item.score > 0)
-        .sort((a, b) => b.score - a.score);
-
-      const usedTypoSuggestions =
-        scored.length > 0 && scored.every((item) => item.hadTypoFallback);
-
-      // Build helpful topic/video suggestions from available videos when typos or broad searches happen
-      const suggestionPool = basePool
-        .map((video) => ({
-          video,
-          ...scoreVideoForSearch(video, q)
-        }))
-        .sort((a, b) => b.score - a.score);
-
-      const topSuggestedVideos = (scored.length > 0 ? scored : suggestionPool)
-        .map((entry) => entry.video)
-        .slice(0, 3);
-
-      const suggestedTopics = Array.from(
-        new Set(
-          topSuggestedVideos
-            .flatMap((v) => [v.category, v.title])
-            .filter(Boolean)
-        )
-      ).slice(0, 4);
-
-      return {
-        videos: scored.map((item) => item.video),
-        usedTypoSuggestions,
-        suggestedVideos: topSuggestedVideos,
-        suggestedTopics
-      };
+      return state.videos.filter((v) => {
+        const catOk = state.activeCategory === 'All' || v.category === state.activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return `${v.title} ${v.about} ${v.creator} ${v.category} ${v.badge}`.toLowerCase().includes(q);
+      });
     }
 
     function renderCurrentView() {
       syncAuthUI();
-      if (state.currentView === 'explore') {
-        renderExploreView();
-      } else if (state.currentView === 'watch') {
-        renderWatchView();
-      } else if (state.currentView === 'channel') {
-        renderChannelView();
-      }
+      if (state.currentView === 'explore') renderExploreView();
+      else if (state.currentView === 'watch') renderWatchView();
+      else if (state.currentView === 'channel') renderChannelView();
     }
 
     function renderExploreView() {
       const container = document.getElementById('viewContainer');
-      const searchResult = getFilteredVideos();
-      const filtered = searchResult.videos;
-      const hasSearch = Boolean(state.searchQuery.trim());
-      const activePool = state.user.signedIn
-        ? state.videos.filter((v) => !v.isSampleDemo)
-        : state.videos;
+      const filtered = getFilteredVideos();
+      const spotlight = state.videos[0];
 
-      // Signed-in user with zero real uploads yet gets a clean upload prompt instead of sample videos
-      if (state.user.signedIn && activePool.length === 0) {
-        container.innerHTML = `
-          <section class="gradient-border rounded-3xl bg-gradient-to-br from-obsidian-900 via-obsidian-850 to-obsidian-950 p-7 sm:p-10 border border-white/10 text-center space-y-4 max-w-2xl mx-auto my-4">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-streamViolet-600/20 border border-streamViolet-500/40 flex items-center justify-center text-streamViolet-400">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-              </svg>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">
-              Welcome, ${escapeHtml(state.user.name)}
-            </h1>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              Sample videos are hidden for signed-in accounts. Upload your first video to start your StreamX feed.
-            </p>
-            <div class="pt-2">
-              <button
-                type="button"
-                onclick="openUploadModal()"
-                class="px-6 py-3 rounded-xl bg-gradient-to-r from-streamViolet-600 to-streamAmber-500 hover:brightness-110 text-white text-sm font-bold shadow-glow-violet transition active:scale-95"
-              >
-                + Upload Your First Video
-              </button>
-            </div>
-          </section>
-        `;
-        return;
-      }
-
-      // Featured Spotlight Banner
-      const spotlight = activePool[0];
-      const spotlightHtml = spotlight
+      const spotlightHtml = spotlight && !state.searchQuery.trim()
         ? `
           <section class="gradient-border rounded-3xl bg-gradient-to-r from-obsidian-900 via-obsidian-850 to-obsidian-900 p-5 sm:p-7 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-6">
             <div class="space-y-3 max-w-2xl">
@@ -1325,141 +1162,36 @@
         : '';
 
       if (filtered.length === 0) {
-        const fallbackSuggestions = (searchResult.suggestedVideos || activePool.slice(0, 3));
-        const suggestionCards = fallbackSuggestions
-          .map(
-            (sug) => `
-            <div
-              onclick="setView('watch', '${escapeHtml(sug.id)}')"
-              class="group rounded-2xl bg-obsidian-850/90 hover:bg-obsidian-800 border border-white/10 hover:border-streamViolet-400/50 p-3 cursor-pointer transition text-left space-y-2"
-            >
-              ${renderThumbnailMarkup(sug, true)}
-              <p class="text-xs sm:text-sm font-bold text-white group-hover:text-streamViolet-400 line-clamp-2">
-                ${escapeHtml(sug.title)}
-              </p>
-              <span class="inline-block text-[11px] font-semibold text-streamAmber-400">
-                ${escapeHtml(sug.category)}
-              </span>
-            </div>
-          `
-          )
-          .join('');
-
         container.innerHTML = `
-          ${spotlightHtml}
-          <div class="rounded-3xl bg-obsidian-900/80 border border-white/10 p-6 sm:p-8 space-y-5">
-            <div class="text-center space-y-2 max-w-xl mx-auto">
-              <p class="text-lg font-bold text-white">
-                No exact match for "${escapeHtml(state.searchQuery.trim())}"
-              </p>
-              <p class="text-sm text-slate-400">
-                Even if a word was spelled differently, here are similar videos and topics you might want:
-              </p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              ${suggestionCards}
-            </div>
-            <div class="text-center pt-1">
-              <button
-                type="button"
-                onclick="openUploadModal()"
-                class="px-5 py-2.5 rounded-xl bg-streamViolet-600 hover:bg-streamViolet-500 text-white text-sm font-semibold transition"
-              >
-                Upload a Video on This Topic
-              </button>
-            </div>
+          <div class="rounded-3xl bg-obsidian-900/80 border border-white/10 p-8 text-center space-y-4">
+            <p class="text-lg font-bold text-white">No videos match "${escapeHtml(state.searchQuery.trim())}"</p>
+            <p class="text-sm text-slate-400">Try clearing your search or upload a new video on this topic.</p>
+            <button
+              type="button"
+              onclick="openUploadModal()"
+              class="px-5 py-2.5 rounded-xl bg-streamViolet-600 hover:bg-streamViolet-500 text-white text-sm font-semibold transition"
+            >
+              + Upload Video
+            </button>
           </div>
         `;
         return;
       }
 
-      const typoBannerHtml =
-        hasSearch && searchResult.usedTypoSuggestions
-          ? `
-          <div class="rounded-2xl bg-streamViolet-600/15 border border-streamViolet-500/35 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <p class="text-xs sm:text-sm font-bold text-purple-200">
-                Showing similar videos for "${escapeHtml(state.searchQuery.trim())}"
-              </p>
-              <p class="text-xs text-slate-300">
-                We matched close spellings and related topics so you still find what you are looking for.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${(searchResult.suggestedTopics || [])
-                .map(
-                  (topic) => `
-                <button
-                  type="button"
-                  onclick="applySuggestedSearch('${escapeHtml(topic)}')"
-                  class="px-3 py-1 rounded-full bg-obsidian-900/90 hover:bg-streamViolet-600/30 border border-white/15 text-[11px] font-semibold text-streamAmber-400 transition"
-                >
-                  ${escapeHtml(topic)}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-        `
-          : '';
-
       const cardsHtml = filtered
         .map((video) => {
           const initial = (video.creator || 'S').charAt(0).toUpperCase();
           const allowEdit = canUserEditVideo(video);
-          const actionRowHtml = allowEdit
-            ? `
-              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
-                <button
-                  type="button"
-                  onclick="downloadVideoById('${escapeHtml(video.id)}')"
-                  class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-streamAmber-500/20 border border-white/10 hover:border-streamAmber-400/40 text-xs font-semibold text-amber-200 transition"
-                >
-                  <svg class="w-3.5 h-3.5 text-streamAmber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  <span>Download</span>
-                </button>
-                <button
-                  type="button"
-                  onclick="openEditVideoModal('${escapeHtml(video.id)}')"
-                  class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-streamViolet-600/25 border border-white/10 hover:border-streamViolet-400/40 text-xs font-semibold text-purple-200 transition"
-                  title="Edit Your Video Title & Thumbnail"
-                >
-                  <svg class="w-3.5 h-3.5 text-streamViolet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  <span>Edit Thumb</span>
-                </button>
-              </div>
-            `
-            : `
-              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
-                <button
-                  type="button"
-                  onclick="downloadVideoById('${escapeHtml(video.id)}')"
-                  class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-streamAmber-500/20 border border-white/10 hover:border-streamAmber-400/40 text-xs font-semibold text-amber-200 transition"
-                >
-                  <svg class="w-3.5 h-3.5 text-streamAmber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  <span>Download to Gallery</span>
-                </button>
-              </div>
-            `;
 
           return `
             <article class="group rounded-2xl bg-obsidian-900/75 hover:bg-obsidian-850/90 border border-white/10 hover:border-streamViolet-500/40 p-3.5 transition flex flex-col justify-between gap-3">
               <div onclick="setView('watch', '${escapeHtml(video.id)}')" class="cursor-pointer space-y-3">
                 ${renderThumbnailMarkup(video)}
-
                 <div class="flex items-start gap-3">
                   <div class="w-9 h-9 rounded-full bg-gradient-to-br from-streamViolet-500 to-streamAmber-400 text-obsidian-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     ${escapeHtml(initial)}
                   </div>
                   <div class="min-w-0 flex-1">
-                    <!-- Direct Title Showing What Video is About -->
                     <h2 class="text-sm sm:text-base font-bold text-white group-hover:text-streamViolet-400 line-clamp-2 leading-snug transition">
                       ${escapeHtml(video.title)}
                     </h2>
@@ -1473,7 +1205,31 @@
                 </div>
               </div>
 
-              ${actionRowHtml}
+              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
+                <button
+                  type="button"
+                  onclick="downloadVideoById('${escapeHtml(video.id)}')"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-streamAmber-500/20 border border-white/10 hover:border-streamAmber-400/40 text-xs font-semibold text-amber-200 transition"
+                >
+                  <svg class="w-3.5 h-3.5 text-streamAmber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>${allowEdit ? 'Download' : 'Download to Gallery'}</span>
+                </button>
+                ${
+                  allowEdit
+                    ? `
+                  <button
+                    type="button"
+                    onclick="openEditVideoModal('${escapeHtml(video.id)}')"
+                    class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/5 hover:bg-streamViolet-600/25 border border-white/10 hover:border-streamViolet-400/40 text-xs font-semibold text-purple-200 transition"
+                  >
+                    <span>Edit Thumb</span>
+                  </button>
+                `
+                    : ''
+                }
+              </div>
             </article>
           `;
         })
@@ -1481,7 +1237,6 @@
 
       container.innerHTML = `
         ${spotlightHtml}
-        ${typoBannerHtml}
         <div class="flex items-center justify-between">
           <h2 class="text-lg sm:text-xl font-bold text-white">
             ${state.activeCategory === 'All' ? 'Trending on StreamX' : escapeHtml(state.activeCategory)}
@@ -1494,34 +1249,16 @@
       `;
     }
 
-    function applySuggestedSearch(term) {
-      const clean = String(term || '').trim();
-      state.searchQuery = clean;
-      document.getElementById('searchInput').value = clean;
-      document.getElementById('mobileSearchInput').value = clean;
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !clean);
-      renderExploreView();
-    }
-
     function renderWatchView() {
       const container = document.getElementById('viewContainer');
-      const availablePool = state.user.signedIn
-        ? state.videos.filter((v) => !v.isSampleDemo)
-        : state.videos;
-      const video =
-        availablePool.find((v) => v.id === state.selectedVideoId) || availablePool[0];
+      const video = state.videos.find((v) => v.id === state.selectedVideoId) || state.videos[0];
+      if (!video) return setView('explore');
 
-      if (!video) {
-        setView('explore');
-        return;
-      }
-
-      const related = availablePool.filter((v) => v.id !== video.id).slice(0, 5);
+      const related = state.videos.filter((v) => v.id !== video.id).slice(0, 5);
       const allowEdit = canUserEditVideo(video);
 
       container.innerHTML = `
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <!-- Main Player + Video Topic Details -->
           <div class="xl:col-span-2 space-y-4">
             <button
               type="button"
@@ -1544,7 +1281,6 @@
               ></video>
             </div>
 
-            <!-- Direct Title & "What This Video Is About" Box -->
             <div class="rounded-3xl bg-obsidian-900/85 border border-white/10 p-5 sm:p-6 space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="space-y-1.5 max-w-2xl">
@@ -1554,7 +1290,7 @@
                     </span>
                     ${
                       video.isUserUpload
-                        ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold">Protected Upload</span>`
+                        ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold">Uploaded Video</span>`
                         : ''
                     }
                   </div>
@@ -1566,16 +1302,12 @@
                   </p>
                 </div>
 
-                <!-- Download to Gallery + Owner-Only Thumbnail Editor Button -->
                 <div class="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onclick="downloadVideoById('${escapeHtml(video.id)}')"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-streamAmber-400 hover:brightness-110 text-obsidian-950 text-xs sm:text-sm font-extrabold shadow-glow-amber transition active:scale-95"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
                     <span>Download to Gallery</span>
                   </button>
 
@@ -1585,22 +1317,16 @@
                     <button
                       type="button"
                       onclick="openEditVideoModal('${escapeHtml(video.id)}')"
-                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-white/15 text-white text-xs sm:text-sm font-semibold transition"
+                      class="px-4 py-2.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-white/15 text-white text-xs sm:text-sm font-semibold transition"
                     >
-                      <svg class="w-4 h-4 text-streamViolet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                      </svg>
-                      <span>Edit Thumbnail &amp; Title</span>
+                      Edit
                     </button>
                     <button
                       type="button"
                       onclick="deleteVideoById('${escapeHtml(video.id)}')"
-                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs sm:text-sm font-semibold transition"
+                      class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-xs sm:text-sm font-semibold transition"
                     >
-                      <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                      <span>Delete Video</span>
+                      Delete Video
                     </button>
                   `
                       : ''
@@ -1627,7 +1353,6 @@
                 </button>
               </div>
 
-              <!-- Dedicated "What This Video Is About" Section -->
               <div class="p-4 rounded-2xl bg-obsidian-850/90 border border-white/10 space-y-1">
                 <p class="text-xs font-bold uppercase tracking-wider text-streamAmber-400">
                   What This Video Is About
@@ -1641,7 +1366,7 @@
 
           <!-- Up Next Sidebar -->
           <div class="space-y-4">
-            <h2 class="text-base font-bold text-white">More on StreamX</h2>
+            <h2 class="text-base font-bold text-white">Up Next on StreamX</h2>
             <div class="space-y-3">
               ${related
                 .map(
@@ -1673,13 +1398,8 @@
     function renderChannelView() {
       const container = document.getElementById('viewContainer');
       const myVideos = state.videos.filter((v) => canUserEditVideo(v));
-      const fallbackPool = state.user.signedIn
-        ? []
-        : state.videos;
-      const displayList = myVideos.length > 0 ? myVideos : fallbackPool;
 
       container.innerHTML = `
-        <!-- Channel Header Banner -->
         <section class="gradient-border rounded-3xl bg-gradient-to-br from-obsidian-850 via-obsidian-900 to-obsidian-950 p-6 sm:p-8 border border-white/10">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="flex items-center gap-4">
@@ -1695,9 +1415,6 @@
                 </div>
                 <p class="text-xs sm:text-sm text-slate-400">
                   ${escapeHtml(state.user.handle)} • ${myVideos.length} uploaded video${myVideos.length === 1 ? '' : 's'}
-                </p>
-                <p class="text-xs text-slate-300 max-w-xl pt-0.5">
-                  Manage your StreamX uploads, edit video titles and cover thumbnails, and download videos straight to your gallery.
                 </p>
               </div>
             </div>
@@ -1721,85 +1438,54 @@
           </div>
         </section>
 
-        <!-- Channel Videos Grid -->
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg sm:text-xl font-bold text-white">
-              ${myVideos.length > 0 ? 'Your Uploaded Videos' : 'Channel Showcase (Upload to add yours)'}
-            </h2>
-            <button
-              type="button"
-              onclick="setView('explore')"
-              class="text-xs sm:text-sm font-semibold text-streamViolet-400 hover:text-white transition"
-            >
-              Browse All Videos →
-            </button>
-          </div>
-
+          <h2 class="text-lg sm:text-xl font-bold text-white">Your Uploaded Videos</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
             ${
-              displayList.length > 0
-                ? displayList
-                    .map((video) => {
-                      const allowEdit = canUserEditVideo(video);
-                      const buttonsHtml = allowEdit
-                        ? `
-                      <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10">
-                        <button
-                          type="button"
-                          onclick="downloadVideoById('${escapeHtml(video.id)}')"
-                          class="py-2 px-2.5 rounded-xl bg-streamAmber-500/15 hover:bg-streamAmber-500/25 border border-streamAmber-400/30 text-xs font-bold text-amber-200 transition"
-                        >
-                          Download
-                        </button>
-                        <button
-                          type="button"
-                          onclick="openEditVideoModal('${escapeHtml(video.id)}')"
-                          class="py-2 px-2.5 rounded-xl bg-streamViolet-600/20 hover:bg-streamViolet-600/30 border border-streamViolet-500/35 text-xs font-bold text-purple-200 transition"
-                        >
-                          Edit Thumb
-                        </button>
-                        <button
-                          type="button"
-                          onclick="deleteVideoById('${escapeHtml(video.id)}')"
-                          class="py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-xs font-bold text-rose-200 transition"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    `
-                        : `
-                      <div class="pt-2.5 border-t border-white/10">
-                        <button
-                          type="button"
-                          onclick="downloadVideoById('${escapeHtml(video.id)}')"
-                          class="w-full py-2 px-3 rounded-xl bg-streamAmber-500/15 hover:bg-streamAmber-500/25 border border-streamAmber-400/30 text-xs font-bold text-amber-200 transition"
-                        >
-                          Gallery Download
-                        </button>
-                      </div>
-                    `;
-
-                      return `
-                    <article class="rounded-2xl bg-obsidian-900/80 border border-white/10 p-3.5 flex flex-col justify-between gap-3">
-                      <div onclick="setView('watch', '${escapeHtml(video.id)}')" class="cursor-pointer space-y-2.5">
-                        ${renderThumbnailMarkup(video)}
-                        <h3 class="text-sm sm:text-base font-bold text-white line-clamp-2">${escapeHtml(video.title)}</h3>
-                        <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(video.about)}</p>
-                      </div>
-
-                      ${buttonsHtml}
-                    </article>
-                  `;
-                    })
+              myVideos.length > 0
+                ? myVideos
+                    .map(
+                      (video) => `
+                  <article class="rounded-2xl bg-obsidian-900/80 border border-white/10 p-3.5 flex flex-col justify-between gap-3">
+                    <div onclick="setView('watch', '${escapeHtml(video.id)}')" class="cursor-pointer space-y-2.5">
+                      ${renderThumbnailMarkup(video)}
+                      <h3 class="text-sm sm:text-base font-bold text-white line-clamp-2">${escapeHtml(video.title)}</h3>
+                      <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(video.about)}</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10">
+                      <button
+                        type="button"
+                        onclick="downloadVideoById('${escapeHtml(video.id)}')"
+                        class="py-2 px-2.5 rounded-xl bg-streamAmber-500/15 hover:bg-streamAmber-500/25 border border-streamAmber-400/30 text-xs font-bold text-amber-200 transition"
+                      >
+                        Download
+                      </button>
+                      <button
+                        type="button"
+                        onclick="openEditVideoModal('${escapeHtml(video.id)}')"
+                        class="py-2 px-2.5 rounded-xl bg-streamViolet-600/20 hover:bg-streamViolet-600/30 border border-streamViolet-500/35 text-xs font-bold text-purple-200 transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onclick="deleteVideoById('${escapeHtml(video.id)}')"
+                        class="py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-xs font-bold text-rose-200 transition"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                `
+                    )
                     .join('')
                 : `
-                  <div class="col-span-full rounded-2xl bg-obsidian-900/75 border border-white/10 p-6 text-center space-y-3">
+                  <div class="col-span-full rounded-2xl bg-obsidian-900/75 border border-white/10 p-8 text-center space-y-3">
                     <p class="text-sm font-semibold text-white">You haven't uploaded any videos yet.</p>
                     <button
                       type="button"
                       onclick="openUploadModal()"
-                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-streamViolet-600 to-streamAmber-500 text-white text-xs sm:text-sm font-bold"
+                      class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-streamViolet-600 to-streamAmber-500 text-white text-xs sm:text-sm font-bold"
                     >
                       + Upload Your First Video
                     </button>
@@ -1811,18 +1497,11 @@
       `;
     }
 
-    function downloadVideoById(videoId) {
-      const vid = state.videos.find((v) => v.id === videoId);
-      if (vid) {
-        downloadVideoToGallery(vid);
-      }
-    }
+    async function deleteVideoById(videoId) {
+      const idx = state.videos.findIndex((v) => v.id === videoId);
+      if (idx === -1) return;
 
-    function deleteVideoById(videoId) {
-      const targetIndex = state.videos.findIndex((v) => v.id === videoId);
-      if (targetIndex === -1) return;
-
-      const targetVideo = state.videos[targetIndex];
+      const targetVideo = state.videos[idx];
       if (!canUserEditVideo(targetVideo)) {
         showToast('Only the creator who uploaded this video can delete it.');
         return;
@@ -1832,31 +1511,32 @@
         try {
           URL.revokeObjectURL(targetVideo.videoUrl);
         } catch (err) {
-          // Ignore already revoked object URLs
+          // Ignore already revoked URL
         }
       }
 
-      state.videos.splice(targetIndex, 1);
-      deleteVideoFromSupabase(videoId);
+      state.videos.splice(idx, 1);
+
+      try {
+        const deletedRemote = await deleteVideoFromSupabase(videoId);
+        showToast(deletedRemote ? `Deleted "${targetVideo.title}" from Supabase.` : `Deleted "${targetVideo.title}".`);
+      } catch (err) {
+        showToast('Supabase delete warning: ' + (err.message || 'Check permissions'));
+      }
 
       if (state.selectedVideoId === videoId) {
         state.selectedVideoId = null;
         if (state.currentView === 'watch') {
           setView('explore');
-          showToast(`Deleted "${targetVideo.title}" from StreamX.`);
           return;
         }
       }
-
       renderCurrentView();
-      showToast(`Deleted "${targetVideo.title}" from StreamX.`);
     }
 
     function syncAuthUI() {
-      const label = document.getElementById('authBtnLabel');
-      const dot = document.getElementById('authAvatarDot');
-      label.textContent = state.user.signedIn ? state.user.name : 'Sign In';
-      dot.textContent = (state.user.name || 'S').charAt(0).toUpperCase();
+      document.getElementById('authBtnLabel').textContent = state.user.signedIn ? state.user.name : 'Sign In';
+      document.getElementById('authAvatarDot').textContent = (state.user.name || 'S').charAt(0).toUpperCase();
     }
 
     // =========================================================================
@@ -1864,13 +1544,10 @@
     // =========================================================================
     function updateUploadThumbPreview() {
       const previewBox = document.getElementById('uploadThumbPreview');
-      const badgeEl = document.getElementById('previewThumbBadge');
-      const titleEl = document.getElementById('previewThumbTitle');
-      const titleInputVal = document.getElementById('videoTitleInput').value.trim();
-      const badgeInputVal = document.getElementById('thumbBadgeInput').value.trim();
-
-      titleEl.textContent = titleInputVal || 'Your Video Title Appears Here';
-      badgeEl.textContent = badgeInputVal || 'STREAMX PICK';
+      document.getElementById('previewThumbTitle').textContent =
+        document.getElementById('videoTitleInput').value.trim() || 'Your Video Title Appears Here';
+      document.getElementById('previewThumbBadge').textContent =
+        document.getElementById('thumbBadgeInput').value.trim() || 'STREAMX PICK';
 
       const existingImg = previewBox.querySelector('img.custom-thumb-preview');
       if (existingImg) existingImg.remove();
@@ -1905,41 +1582,18 @@
       modal.classList.remove('flex');
     }
 
-    function renderEditThumbPreview(video) {
-      const box = document.getElementById('editThumbPreviewBox');
-      if (!video) return;
-
-      const thumbSrc = state.editDraft.thumbDataUrl || video.customThumbUrl;
-      if (thumbSrc) {
-        box.innerHTML = `<img src="${escapeHtml(thumbSrc)}" alt="Thumbnail preview" class="w-full h-full object-cover" />`;
-      } else {
-        const grad = THEME_GRADIENTS[video.theme] || THEME_GRADIENTS['violet-amber'];
-        box.innerHTML = `
-          <div class="w-full h-full bg-gradient-to-br ${grad} p-4 flex flex-col justify-between">
-            <span class="px-2.5 py-0.5 rounded-full bg-black/55 text-[10px] font-bold uppercase text-streamAmber-400 self-start">
-              ${escapeHtml(video.badge || video.category || 'STREAMX')}
-            </span>
-            <p class="text-sm font-bold text-white line-clamp-2">${escapeHtml(video.title)}</p>
-          </div>
-        `;
-      }
-    }
-
     function openEditVideoModal(videoId) {
       const video = state.videos.find((v) => v.id === videoId);
-      if (!video) return;
-
-      if (!canUserEditVideo(video)) {
-        showToast('Only the creator who uploaded this video can edit its title or thumbnail.');
+      if (!video || !canUserEditVideo(video)) {
+        showToast('Only the creator who uploaded this video can edit it.');
         return;
       }
-
-      state.editDraft.thumbDataUrl = null;
+      state.editDraft = { thumbFile: null, thumbDataUrl: null };
       document.getElementById('editThumbFileInput').value = '';
       document.getElementById('editVideoId').value = video.id;
       document.getElementById('editTitleInput').value = video.title || '';
       document.getElementById('editAboutInput').value = video.about || '';
-      renderEditThumbPreview(video);
+      document.getElementById('editThumbPreviewBox').innerHTML = renderThumbnailMarkup(video);
 
       const modal = document.getElementById('editVideoModal');
       modal.classList.remove('hidden');
@@ -1950,7 +1604,6 @@
       const modal = document.getElementById('editVideoModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-      state.editDraft.thumbDataUrl = null;
     }
 
     function openSignInModal() {
@@ -1965,41 +1618,24 @@
       modal.classList.remove('flex');
     }
 
-    // =========================================================================
-    // Smartphone App Mode Detector
-    // =========================================================================
     function syncSmartphoneAppMode() {
       const isPhoneWidth = window.innerWidth <= 767;
-      const isTouchPhone =
-        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && window.innerWidth <= 900;
-      const isPhoneApp = isPhoneWidth || isTouchPhone;
-
-      document.body.classList.toggle('mobile-app-mode', isPhoneApp);
+      document.body.classList.toggle('mobile-app-mode', isPhoneWidth);
       const bottomNav = document.getElementById('mobileBottomNav');
       if (bottomNav) {
-        bottomNav.classList.toggle('hidden', !isPhoneApp);
-        bottomNav.classList.toggle('flex', isPhoneApp);
+        bottomNav.classList.toggle('hidden', !isPhoneWidth);
+        bottomNav.classList.toggle('flex', isPhoneWidth);
       }
     }
 
     // =========================================================================
-    // Event Listeners Initialization
+    // Event Listeners
     // =========================================================================
     function bindEvents() {
-      // Sidebar toggle
       document.getElementById('sidebarToggleBtn').addEventListener('click', () => {
-        const sidebar = document.getElementById('sidebar');
-        sidebar.classList.toggle('hidden');
+        document.getElementById('sidebar').classList.toggle('hidden');
       });
 
-      // Smartphone bottom navigation buttons
-      document.querySelectorAll('[data-mobile-nav]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setView(btn.getAttribute('data-mobile-nav'));
-        });
-      });
-
-      // Logo & Nav buttons
       document.getElementById('logoHomeBtn').addEventListener('click', () => {
         state.activeCategory = 'All';
         renderCategoryBar();
@@ -2007,11 +1643,11 @@
       });
 
       document.querySelectorAll('.nav-item[data-nav]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setView(btn.getAttribute('data-nav'));
-        });
+        btn.addEventListener('click', () => setView(btn.getAttribute('data-nav')));
       });
-
+      document.querySelectorAll('[data-mobile-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.getAttribute('data-mobile-nav')));
+      });
       document.querySelectorAll('[data-action="upload"]').forEach((btn) => {
         btn.addEventListener('click', openUploadModal);
       });
@@ -2020,63 +1656,50 @@
       document.getElementById('myChannelBtn').addEventListener('click', () => setView('channel'));
       document.getElementById('authBtn').addEventListener('click', openSignInModal);
 
-      // Search inputs (desktop & mobile)
+      // Search
       const desktopSearch = document.getElementById('searchInput');
       const mobileSearch = document.getElementById('mobileSearchInput');
       const clearSearchBtn = document.getElementById('clearSearchBtn');
 
-      function handleSearchChange(val) {
+      const handleSearch = (val) => {
         state.searchQuery = val;
         desktopSearch.value = val;
         mobileSearch.value = val;
         clearSearchBtn.classList.toggle('hidden', !val.trim());
-        if (state.currentView !== 'explore') {
-          setView('explore');
-        } else {
-          renderExploreView();
-        }
-      }
+        if (state.currentView !== 'explore') setView('explore');
+        else renderExploreView();
+      };
 
-      desktopSearch.addEventListener('input', (e) => handleSearchChange(e.target.value));
-      mobileSearch.addEventListener('input', (e) => handleSearchChange(e.target.value));
-      clearSearchBtn.addEventListener('click', () => handleSearchChange(''));
+      desktopSearch.addEventListener('input', (e) => handleSearch(e.target.value));
+      mobileSearch.addEventListener('input', (e) => handleSearch(e.target.value));
+      clearSearchBtn.addEventListener('click', () => handleSearch(''));
 
-      // Upload modal open/close
+      // Upload modal
       document.getElementById('closeUploadModalBtn').addEventListener('click', closeUploadModal);
       document.getElementById('cancelUploadBtn').addEventListener('click', closeUploadModal);
 
-      // Video file picker
       document.getElementById('videoFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
+        const file = e.target.files?.[0];
         if (!file) return;
-
-        if (state.uploadDraft.videoObjectUrl) {
-          URL.revokeObjectURL(state.uploadDraft.videoObjectUrl);
-        }
-        const objUrl = URL.createObjectURL(file);
+        if (state.uploadDraft.videoObjectUrl) URL.revokeObjectURL(state.uploadDraft.videoObjectUrl);
         state.uploadDraft.videoFile = file;
-        state.uploadDraft.videoObjectUrl = objUrl;
-
+        state.uploadDraft.videoObjectUrl = URL.createObjectURL(file);
         document.getElementById('selectedVideoName').textContent = file.name;
-        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-        document.getElementById('selectedVideoMeta').textContent = `Ready to upload (${sizeMb} MB)`;
+        document.getElementById('selectedVideoMeta').textContent = `Ready to upload (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
 
-        // Pre-fill title from filename if still empty
         const titleInput = document.getElementById('videoTitleInput');
         if (!titleInput.value.trim()) {
-          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
-          titleInput.value = cleanName;
+          titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
           updateUploadThumbPreview();
         }
       });
 
-      // Live title & badge preview updates
       document.getElementById('videoTitleInput').addEventListener('input', updateUploadThumbPreview);
       document.getElementById('thumbBadgeInput').addEventListener('input', updateUploadThumbPreview);
 
-      // Thumbnail gradient theme buttons
       document.querySelectorAll('.thumb-theme-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
+          state.uploadDraft.thumbFile = null;
           state.uploadDraft.thumbDataUrl = null;
           state.uploadDraft.theme = btn.getAttribute('data-theme');
           document.querySelectorAll('.thumb-theme-btn').forEach((b) => {
@@ -2089,10 +1712,10 @@
         });
       });
 
-      // Custom thumbnail image file upload
       document.getElementById('thumbnailFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
+        const file = e.target.files?.[0];
         if (!file) return;
+        state.uploadDraft.thumbFile = file;
         const reader = new FileReader();
         reader.onload = () => {
           state.uploadDraft.thumbDataUrl = reader.result;
@@ -2102,161 +1725,159 @@
       });
 
       document.getElementById('resetThumbBtn').addEventListener('click', () => {
+        state.uploadDraft.thumbFile = null;
         state.uploadDraft.thumbDataUrl = null;
         document.getElementById('thumbnailFileInput').value = '';
         updateUploadThumbPreview();
       });
 
-      // Submit Upload Form
-      document.getElementById('uploadForm').addEventListener('submit', (e) => {
+      // Publish video handler (Uploads to Supabase Storage -> Saves public URL to DB)
+      document.getElementById('uploadForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('publishSubmitBtn');
+        const title = document.getElementById('videoTitleInput').value.trim();
+        if (!title) {
+          showToast('Please enter a video title.');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = supabaseClient ? 'Uploading to Supabase...' : 'Publishing...';
+
         try {
-          const title = document.getElementById('videoTitleInput').value.trim();
-          if (!title) {
-            showToast('Please enter a video title so viewers know what it is about.');
-            return;
+          let permanentVideoUrl = DEMO_SAMPLE_VIDEO;
+          let permanentThumbUrl = null;
+
+          if (supabaseClient && state.uploadDraft.videoFile) {
+            showToast('Uploading video file to Supabase Storage...');
+            permanentVideoUrl = await uploadFileToStorage(state.uploadDraft.videoFile, 'raw');
+          } else if (state.uploadDraft.videoObjectUrl) {
+            permanentVideoUrl = state.uploadDraft.videoObjectUrl;
+          }
+
+          if (supabaseClient && state.uploadDraft.thumbFile) {
+            permanentThumbUrl = await uploadFileToStorage(state.uploadDraft.thumbFile, 'thumbs');
+          } else {
+            permanentThumbUrl = state.uploadDraft.thumbDataUrl || null;
           }
 
           const category = document.getElementById('videoCategoryInput').value;
-          const aboutInput = document.getElementById('videoAboutInput').value.trim();
-          const about = aboutInput || `This video is about: ${title}.`;
-          const badge = document.getElementById('thumbBadgeInput').value.trim() || category.toUpperCase();
-          const autoDownloadEl = document.getElementById('autoDownloadCheckbox');
-          const autoSaveGallery = Boolean(autoDownloadEl && autoDownloadEl.checked);
-
           const newVideo = {
             id: `vid-${Date.now()}`,
             title,
-            about,
+            about: document.getElementById('videoAboutInput').value.trim() || `This video is about: ${title}.`,
             category,
             creator: state.user.name,
             handle: state.user.handle,
             views: '1 view',
             uploadedAt: 'Just now',
             duration: 'HD',
-            badge,
+            badge: document.getElementById('thumbBadgeInput').value.trim() || category.toUpperCase(),
             theme: state.uploadDraft.theme,
-            customThumbUrl: state.uploadDraft.thumbDataUrl || null,
-            videoUrl: state.uploadDraft.videoObjectUrl || DEMO_SAMPLE_VIDEO,
+            customThumbUrl: permanentThumbUrl,
+            videoUrl: permanentVideoUrl,
             isUserUpload: true,
             isSampleDemo: false
           };
 
-          // Detect real video duration if local video was chosen
-          if (state.uploadDraft.videoObjectUrl) {
-            const tempVid = document.createElement('video');
-            tempVid.src = state.uploadDraft.videoObjectUrl;
-            tempVid.addEventListener('loadedmetadata', () => {
-              newVideo.duration = formatDurationFromSeconds(tempVid.duration);
-              if (state.currentView === 'explore' || state.currentView === 'channel') {
-                renderCurrentView();
-              }
-            });
-          }
-
+          const savedRemote = await saveVideoToSupabase(newVideo);
           state.videos.unshift(newVideo);
-          saveVideoToSupabase(newVideo);
 
-          // Reset form & draft
+          const autoSaveGallery = document.getElementById('autoDownloadCheckbox').checked;
+
           document.getElementById('uploadForm').reset();
           document.getElementById('selectedVideoName').textContent = 'Choose a video from your device (MP4, WebM, MOV)';
-          document.getElementById('selectedVideoMeta').textContent = 'Or publish a showcase video if testing without a local file';
-          state.uploadDraft = {
-            videoFile: null,
-            videoObjectUrl: null,
-            thumbDataUrl: null,
-            theme: 'violet-amber'
-          };
+          document.getElementById('selectedVideoMeta').textContent = 'Uploads permanently to Supabase Storage when configured';
+          state.uploadDraft = { videoFile: null, videoObjectUrl: null, thumbFile: null, thumbDataUrl: null, theme: 'violet-amber' };
 
           closeUploadModal();
           setView('watch', newVideo.id);
-          showToast(`Published "${newVideo.title}" to StreamX!`);
+          if (savedRemote) {
+            showToast(`"${newVideo.title}" saved permanently to Supabase!`);
+          }
 
           if (autoSaveGallery) {
             setTimeout(() => downloadVideoToGallery(newVideo), 450);
           }
         } catch (err) {
-          showToast('Something went wrong while publishing your video.');
+          showToast('Upload failed: ' + (err.message || 'Check Storage bucket "videos" & anon key'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Publish to StreamX';
         }
       });
 
-      // Edit existing video modal events
+      // Edit modal
       document.getElementById('closeEditModalBtn').addEventListener('click', closeEditVideoModal);
       document.getElementById('cancelEditBtn').addEventListener('click', closeEditVideoModal);
 
       document.getElementById('editThumbFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
+        const file = e.target.files?.[0];
         if (!file) return;
+        state.editDraft.thumbFile = file;
         const reader = new FileReader();
         reader.onload = () => {
           state.editDraft.thumbDataUrl = reader.result;
-          const vidId = document.getElementById('editVideoId').value;
-          const vid = state.videos.find((v) => v.id === vidId) || state.videos[0];
-          renderEditThumbPreview(vid);
+          document.getElementById('editThumbPreviewBox').innerHTML =
+            `<img src="${reader.result}" alt="New thumbnail" class="w-full h-full object-cover" />`;
         };
         reader.readAsDataURL(file);
       });
 
-      document.getElementById('editVideoForm').addEventListener('submit', (e) => {
+      document.getElementById('editVideoForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const vidId = document.getElementById('editVideoId').value;
         const video = state.videos.find((v) => v.id === vidId);
-        if (!video) return;
+        if (!video || !canUserEditVideo(video)) return;
 
-        if (!canUserEditVideo(video)) {
+        const saveBtn = document.getElementById('saveEditSubmitBtn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          video.title = document.getElementById('editTitleInput').value.trim() || video.title;
+          video.about = document.getElementById('editAboutInput').value.trim();
+
+          if (supabaseClient && state.editDraft.thumbFile) {
+            video.customThumbUrl = await uploadFileToStorage(state.editDraft.thumbFile, 'thumbs');
+          } else if (state.editDraft.thumbDataUrl) {
+            video.customThumbUrl = state.editDraft.thumbDataUrl;
+          }
+
+          const updatedRemote = await updateVideoInSupabase(video);
           closeEditVideoModal();
-          showToast('Changes blocked: only the video uploader can modify this video.');
-          return;
+          renderCurrentView();
+          showToast(updatedRemote ? 'Updated on Supabase!' : 'Updated locally!');
+        } catch (err) {
+          showToast('Update failed: ' + (err.message || 'Check Supabase permissions'));
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Changes';
         }
-
-        const updatedTitle = document.getElementById('editTitleInput').value.trim();
-        const updatedAbout = document.getElementById('editAboutInput').value.trim();
-
-        if (updatedTitle) video.title = updatedTitle;
-        if (updatedAbout) video.about = updatedAbout;
-        if (state.editDraft.thumbDataUrl) {
-          video.customThumbUrl = state.editDraft.thumbDataUrl;
-        }
-
-        closeEditVideoModal();
-        updateVideoInSupabase(video);
-        renderCurrentView();
-        showToast('Updated video title and thumbnail!');
       });
 
-      // Sign in modal events
+      // Sign in modal
       document.getElementById('closeSignInModalBtn').addEventListener('click', closeSignInModal);
       document.getElementById('googleSignInBtn').addEventListener('click', () => {
-        state.user.signedIn = true;
-        state.user.name = 'Google Account';
-        state.user.handle = '@google.streamx';
-        syncAuthUI();
+        state.user = { signedIn: true, name: 'Google Account', handle: '@google.streamx' };
         closeSignInModal();
         renderCurrentView();
         showToast('Signed in with Google on StreamX');
       });
-
       document.getElementById('skipSignInBtn').addEventListener('click', () => {
-        state.user.signedIn = false;
-        state.user.name = 'StreamX Creator';
-        state.user.handle = '@streamx.creator';
-        syncAuthUI();
+        state.user = { signedIn: false, name: 'StreamX Creator', handle: '@streamx.creator' };
         closeSignInModal();
         renderCurrentView();
-        showToast('Skipped sign in — continuing on StreamX');
+        showToast('Continuing as StreamX Creator');
       });
     }
 
     // =========================================================================
-    // Boot App
+    // Boot Application
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       syncSmartphoneAppMode();
       window.addEventListener('resize', syncSmartphoneAppMode);
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) syncSmartphoneAppMode();
-      });
-
       bindEvents();
       renderCategoryBar();
       setView('explore');
