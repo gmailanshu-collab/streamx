@@ -486,12 +486,11 @@
           <input
             id="autoDownloadCheckbox"
             type="checkbox"
-            checked
             class="w-4 h-4 rounded accent-amber-400"
           />
           <div class="flex-1">
             <span class="font-bold text-amber-200">Also save/download directly to my device gallery on publish</span>
-            <p class="text-slate-400 mt-0.5">Automatically triggers a direct file download to your gallery folder when published.</p>
+            <p class="text-slate-400 mt-0.5">Optional: keep unchecked to only upload without auto-downloading to your phone.</p>
           </div>
         </label>
 
@@ -720,9 +719,13 @@
             theme: row.theme || 'violet-amber',
             customThumbUrl: row.custom_thumb_url || null,
             videoUrl: row.video_url || DEMO_SAMPLE_VIDEO,
-            isUserUpload: true
+            isUserUpload: true,
+            isSampleDemo: false
           }));
-          state.videos = [...mapped, ...DEFAULT_VIDEOS];
+          // Remove duplicates by id so Supabase videos stay clean at the top
+          const supabaseIds = new Set(mapped.map((v) => v.id));
+          const remaining = DEFAULT_VIDEOS.filter((v) => !supabaseIds.has(v.id));
+          state.videos = [...mapped, ...remaining];
           renderCurrentView();
         }
       } catch (err) {
@@ -2118,7 +2121,8 @@
           const aboutInput = document.getElementById('videoAboutInput').value.trim();
           const about = aboutInput || `This video is about: ${title}.`;
           const badge = document.getElementById('thumbBadgeInput').value.trim() || category.toUpperCase();
-          const autoSaveGallery = document.getElementById('autoDownloadCheckbox').checked;
+          const autoDownloadEl = document.getElementById('autoDownloadCheckbox');
+          const autoSaveGallery = Boolean(autoDownloadEl && autoDownloadEl.checked);
 
           const newVideo = {
             id: `vid-${Date.now()}`,
@@ -2134,7 +2138,8 @@
             theme: state.uploadDraft.theme,
             customThumbUrl: state.uploadDraft.thumbDataUrl || null,
             videoUrl: state.uploadDraft.videoObjectUrl || DEMO_SAMPLE_VIDEO,
-            isUserUpload: true
+            isUserUpload: true,
+            isSampleDemo: false
           };
 
           // Detect real video duration if local video was chosen
